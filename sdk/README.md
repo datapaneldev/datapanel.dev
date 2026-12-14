@@ -28,6 +28,8 @@ The [two-GPU DDP extension](docs/multi-gpu.md) now has conditional code and offl
 ```
 
 
+> **Strategy examples**: [single-symbol trend, two-symbol spread, cross-section](examples/strategies/README.md)
+
 ## Why this repo
 
 | What an agent needs | What this cookbook demonstrates |
