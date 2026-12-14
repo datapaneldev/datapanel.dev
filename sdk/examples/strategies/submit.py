@@ -15,7 +15,7 @@ import httpx
 from build import STRATEGIES, bundle
 
 DEFAULT_SYMBOLS = {
-    "trend_single": "btc_usdt,eth_usdt",
+    "trend_single": "btc_usdt",
     "pair_spread": "btc_usdt,eth_usdt",
     "cross_section": "btc_usdt,eth_usdt,sol_usdt,bnb_usdt,xrp_usdt,doge_usdt,ada_usdt,link_usdt",
 }
