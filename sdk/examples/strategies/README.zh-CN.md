@@ -35,6 +35,6 @@ python submit.py cross_section
 
 ## 限制
 
-- 目前数据快照至少需要 2 个品种，所以单品种示例选两个品种、只交易 `btc_usdt`。
+- 单品种、双品种、多品种都用同一个快照接口（`/v1/compute/data-selections/multi`），`symbols` 填 1 个或多个。
 - 一个快照最多 32 个文件、64 MiB；文件按月分区。
 - 只计手续费（单边 5 bps），没有资金费率和滑点。示例用于学习流程，不是可直接交易的策略。

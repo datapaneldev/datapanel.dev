@@ -13,7 +13,6 @@ python submit.py pair_spread          # or trend_single, cross_section
 In the sandbox, inputs are listed in `/input/manifest.json`, files are under `/input/data/`, and the
 result is whatever the program prints as JSON. Strategies use only the standard library.
 
-Limits: a snapshot currently needs at least 2 symbols (the trend example selects two and trades one),
-at most 32 files and 64 MiB. Only fees are modelled; these examples are not trading advice.
+Limits: one, two or many symbols use the same snapshot endpoint; at most 32 files and 64 MiB. Only fees are modelled; these examples are not trading advice.
 
 [中文说明](README.zh-CN.md)
