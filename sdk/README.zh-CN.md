@@ -14,6 +14,8 @@
 
 > **三类策略示例**：[单品种趋势、双品种价差套利、多品种截面](examples/strategies/README.zh-CN.md)
 
+> **Vibe Coding 案例**：[用 Claude + datapanel.dev 做 BTC 单品种趋势策略](../docs/cases/boll-trend-vibe-coding/README.md)
+
 ## 三分钟运行
 
 准备 Python 3.10+，在仓库根目录执行：
