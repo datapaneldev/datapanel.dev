@@ -1,0 +1,1 @@
+{"cost_bps_per_side": 6.5, "job_sha256": "6081c26d115b1c9af1345af9a91a16f40007c68cd7443cca17ebc5b7e949db02", "params": [240, 20, 3.0, "rev"], "rule": "top10 train sharpe then best val sharpe", "split": {"oos": "2026-06..2026-09", "train": "2023-02..2025-05", "val": "2025-06..2026-05"}}
