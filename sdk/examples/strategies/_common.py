@@ -9,10 +9,34 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+# The sandbox forbids extra threads; Arrow must be single-threaded before it is imported.
+os.environ.setdefault("JE_ARROW_MALLOC_CONF", "background_thread:false")
+os.environ.setdefault("ARROW_DEFAULT_MEMORY_POOL", "system")
+
 INPUT = Path(os.environ.get("DEMO_INPUT", "/input"))
 BAR_SECONDS = 3600  # research bar; 1-minute input is resampled to this
 FEE_BPS = 5.0  # one-way cost per unit of traded notional
 RESEARCH_FRACTION = 0.6  # parameters are chosen here; the rest is evaluated once
+
+
+def _rows(path):
+    """Yield (unix_second, close) from a Parquet (`ts_ms`, `close`) or CSV (`timestamp`, `close`) file."""
+    raw = path.read_bytes()
+    if raw[:4] == b"PAR1":
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        pa.set_cpu_count(1)
+        pa.set_io_thread_count(1)
+        table = pq.ParquetFile(str(path), pre_buffer=False).read(columns=["ts_ms", "close"], use_threads=False)
+        for ms, close in zip(table.column("ts_ms").to_pylist(), table.column("close").to_pylist()):
+            if ms is not None and close is not None:
+                yield int(ms) // 1000, float(close)
+        return
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    for row in csv.DictReader(io.StringIO(raw.decode())):
+        stamp = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
+        yield int(stamp.timestamp()), float(row["close"])
 
 
 def load_closes():
@@ -23,16 +47,11 @@ def load_closes():
     manifest = json.loads((INPUT / "manifest.json").read_text())
     series = {}
     for item in manifest["files"]:
-        raw = (INPUT / item["name"]).read_bytes()
-        if raw[:2] == b"\x1f\x8b":
-            raw = gzip.decompress(raw)
         bars = series.setdefault(item["symbol"], {})
-        for row in csv.DictReader(io.StringIO(raw.decode())):
-            stamp = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
-            second = int(stamp.timestamp())
-            key, close = second // BAR_SECONDS, float(row["close"])
+        for second, close in _rows(INPUT / item["name"]):
             if not (math.isfinite(close) and close > 0):
                 raise SystemExit("Invalid close price")
+            key = second // BAR_SECONDS
             if key not in bars or second >= bars[key][0]:
                 bars[key] = (second, close)
     if not series:

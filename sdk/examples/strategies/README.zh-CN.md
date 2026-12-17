@@ -25,11 +25,11 @@ python submit.py pair_spread
 python submit.py cross_section
 ```
 
-只用 Python 标准库写策略；提交脚本需要 `httpx`。
+作业跑在 `cpu-rootless-v2` 上，数据是 Parquet 格式的 `bar_1m`（列 `ts_ms`、`close` 等）。策略只用标准库加沙箱自带的 `pyarrow`；提交脚本需要 `httpx`。
 
 ## 沙箱约定
 
-- 输入：`/input/manifest.json` 列出文件与品种，数据在 `/input/data/`，1 分钟 K 线为 `csv.gz`。
+- 输入：`/input/manifest.json` 列出文件与品种，数据在 `/input/data/`，1 分钟 K 线为按月分区的 Parquet（本地自检用 csv.gz 合成数据，读取函数两种都支持）。
 - 输出：把结果以 JSON 打印到标准输出。
 - 上传单个源文件，`build.py` 会把 `_common.py` 合并进去。
 
