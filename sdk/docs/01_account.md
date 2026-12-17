@@ -2,7 +2,7 @@
 
 [场景总览](../README.zh-CN.md#场景导航) · [完整契约](api-contract.md)
 
-> 先查看我的 DataPanel 套餐、数据额度、积分余额和请求频率限制，不做任何扣费操作。
+> 先查看我的 DataPanel 套餐、数据额度、本周算力剩余用量和请求频率限制，不做任何会计入用量的操作。
 
 ## 本地运行
 
@@ -14,7 +14,7 @@ python examples/01_account.py
 
 ## 运行结果如何生成
 
-只读 `/v1/me` 与 `/v1/compute/usage`。原样保留账本单位；microcredit 除以 1,000,000 才是 credit。套餐未配置值保留 null，不当作零。
+只读 `/v1/me` 与 `/v1/compute/usage`。算力用量以 `compute_usage` 返回：`remaining_percent` 是本周剩余百分比，`resets_at` 是重置时间（每周五 16:00 SGT），`unlimited=true` 表示不限量。套餐未配置值保留 null，不当作零。
 
 ## 输入与前提
 

@@ -62,12 +62,22 @@ def prepare_quote(
     filename="feature.py",
     profile="cpu-small",
     wall_seconds=60,
-    max_credits="1",
+    max_usage_percent=None,
     kind="features",
+    max_credits=None,
 ):
-    budget = Decimal(max_credits)
-    if not budget.is_finite() or budget <= 0:
-        raise ValueError("Credit budget must be finite and positive")
+    """Quote a job. ``max_usage_percent`` caps the share of this week's compute
+    usage the job may take (0 < value <= 100); ``max_credits`` is accepted only
+    for older callers."""
+    cap = None
+    if max_usage_percent is not None:
+        cap = Decimal(str(max_usage_percent))
+        if not cap.is_finite() or not 0 < cap <= 100:
+            raise ValueError("Usage cap must be a percentage in (0, 100]")
+    if max_credits is not None:
+        legacy = Decimal(str(max_credits))
+        if not legacy.is_finite() or legacy <= 0:
+            raise ValueError("Legacy budget must be finite and positive")
     if type(wall_seconds) is not int or not 1 <= wall_seconds <= 43200:
         raise ValueError("Wall time must be 1..43200 integer seconds")
     if kind not in {"features", "train", "predict", "backtest", "build", "export"}:
@@ -87,12 +97,18 @@ def prepare_quote(
         "source_artifact_id": source["id"],
         "dataset_snapshot_id": snapshot["id"],
         "max_wall_seconds": wall_seconds,
-        "max_credits": str(max_credits),
     }
+    if max_credits is not None:
+        body["max_credits"] = str(max_credits)
     quote = client.quote(body)
-    # Enforce the caller's budget even if a server has an unlimited billing mode.
-    if Decimal(quote["maximum_charged_credits"]) > Decimal(max_credits):
-        raise ValueError("Quote exceeds the explicit charge budget")
+    if quote.get("fits_remaining") is False:
+        raise ValueError("Quote exceeds the remaining weekly compute usage")
+    # Enforce the caller's cap even if the account has unlimited usage.
+    if cap is not None and Decimal(str(quote.get("max_usage_percent", 0))) > cap:
+        raise ValueError("Quote exceeds the explicit usage cap")
+    if max_credits is not None and "maximum_charged_credits" in quote:
+        if Decimal(quote["maximum_charged_credits"]) > Decimal(str(max_credits)):
+            raise ValueError("Quote exceeds the explicit charge budget")
     job = {
         "workspace_id": "default",
         "quote_id": quote["quote_id"],
@@ -112,14 +128,14 @@ def prepare_quote(
 
 
 SCENARIOS = {
-    "account": "Inspect subscription, quota and compute balance",
+    "account": "Inspect subscription, quota and remaining weekly compute usage",
     "catalog": "Discover published partitions with bounded pagination",
     "coverage": "Find gaps and overlaps before requesting data",
     "data-access": "Inspect platform-side data access; market-data exports are retired",
     "incremental": "Plan missing partitions from a verified checkpoint",
     "source": "Upload a small private source module and verify its hash",
     "snapshot": "Freeze an authorized dataset selection",
-    "quote": "Prepare an immutable resource quote with a hard credit cap",
+    "quote": "Prepare an immutable resource quote with a hard usage cap",
     "execution-gate": "Respect the execution flag without submitting a job",
     "job-lifecycle": "Inspect a job; request cancellation and read it back",
     "private-export": "Export an owned artifact through the authenticated gateway",

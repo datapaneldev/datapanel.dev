@@ -27,7 +27,7 @@ flowchart LR
 python examples/training/cpu_model.py --work-dir work/cpu-fixture
 ```
 
-这是一个 600 行合成盘口的微型工程 fixture，无网络、无 API key、无积分消费。执行的是仓库生成的单文件源码；下载的用户源码不会被执行。输出在 `work/cpu-fixture/outputs/result.json`，验证摘要在 `verification.json`。
+这是一个 600 行合成盘口的微型工程 fixture，无网络、无 API key、不计入算力用量。执行的是仓库生成的单文件源码；下载的用户源码不会被执行。输出在 `work/cpu-fixture/outputs/result.json`，验证摘要在 `verification.json`。
 
 你可以直接阅读权重、偏置、标准化参数、三个时间段的误差以及三个重载探针。改善预测误差只说明模型学到了合成数据规律，不代表市场收益。
 
@@ -70,7 +70,7 @@ python examples/training/cpu_model.py --work-dir work/cpu-fixture
 ```bash
 python examples/training/cpu_model.py --mode live \
   --selection work/selection.json --work-dir work/cpu-live \
-  --allow-writes --profile cpu-small --wall-seconds 120 --max-credits 1
+  --allow-writes --profile cpu-small --wall-seconds 120 --max-usage-percent 5
 ```
 
 确认报价后，增加 `--submit`：
@@ -78,10 +78,10 @@ python examples/training/cpu_model.py --mode live \
 ```bash
 python examples/training/cpu_model.py --mode live \
   --selection work/selection.json --work-dir work/cpu-live \
-  --allow-writes --submit --profile cpu-small --wall-seconds 120 --max-credits 1
+  --allow-writes --submit --profile cpu-small --wall-seconds 120 --max-usage-percent 5
 ```
 
-已获当前任务执行授权时无需重复询问。`--max-credits` 是本次任务报价上限，不是账户全部可用积分。平台按实际资源分配结算；排队与完成状态不能代替最终账单。现有授权不意味着可以无限重试或扩大训练规模。
+已获当前任务执行授权时无需重复询问。`--max-usage-percent` 是本次任务报价上限（占本周用量的百分比），不是账户全部剩余用量。平台按实际资源分配结算；排队与完成状态不能代替最终账单。现有授权不意味着可以无限重试或扩大训练规模。
 
 平台启动 Python 时提供 `DP_INPUT_DIR` / `DP_OUTPUT_DIR`，唯一结果文件为 `result.json`。源码不安装包、不访问网络、不依赖 SSH 或宿主路径。平台负责 Slurm 调度与隔离。
 
@@ -104,7 +104,7 @@ python examples/training/cpu_model.py --mode live \
 python examples/training/gpu_model.py --mode live \
   --selection work/selection.json --work-dir work/gpu-live \
   --profile 实际发布的单GPU规格 --allow-writes --submit \
-  --wall-seconds 120 --max-credits 1
+  --wall-seconds 120 --max-usage-percent 5
 ```
 
 必须先确认平台公开了真正包含一张 GPU 的 profile，且运行镜像预装兼容的 PyTorch/CUDA。`cpu-small` 不可充当 GPU profile；没有 CUDA、可见 GPU 数不符或未开放执行都会明确失败，不回退到 CPU。这个三参数模型适合验证运行链路，不用于展示 GPU 性能优势。
@@ -113,6 +113,6 @@ python examples/training/gpu_model.py --mode live \
 
 ## 给 Codex 的提示词
 
-> 使用本仓库 CPU 训练入口，先读取账户、profiles 和数据目录。只选择具有明确 level-one book 字段的小区间，冻结选择与 1 积分预算，硬时限 120 秒。用户已授权本次执行时提交一次，保留幂等键和所有失败状态。检查真实任务输出映射，下载 JSON 模型并核验哈希与重载预测。报告样本外误差和基线、账单状态及限制。执行尚未开放就停止提交并反馈给平台，不替换为本机训练宣称远端成功。
+> 使用本仓库 CPU 训练入口，先读取账户、profiles 和数据目录。只选择具有明确 level-one book 字段的小区间，冻结选择与本周用量 5% 的上限，硬时限 120 秒。用户已授权本次执行时提交一次，保留幂等键和所有失败状态。检查真实任务输出映射，下载 JSON 模型并核验哈希与重载预测。报告样本外误差和基线、账单状态及限制。执行尚未开放就停止提交并反馈给平台，不替换为本机训练宣称远端成功。
 
 现有 12 个 MCP 工具仍不提供作业提交能力；Codex 可调用上述明确的 CLI。原路线图中的 OOS NPY/索引、独立双回测对拍、真实多卡和平台隔离 OOS 尚未完成。所有结果保持 `RESEARCH_UNQUALIFIED`。

@@ -1,6 +1,6 @@
 # Train your first model with your own features
 
-You will select a short order-book interval, calculate four features, train a CPU model and download its JSON parameters. You need Python 3.10+ and this example project. Live training also requires your own DataPanel API key, execution access and credits.
+You will select a short order-book interval, calculate four features, train a CPU model and download its JSON parameters. You need Python 3.10+ and this example project. Live training also requires your own DataPanel API key, execution access and remaining weekly compute usage.
 
 For a detailed walkthrough, see the [Chinese tutorial](custom-features.zh-CN.md).
 
@@ -41,10 +41,10 @@ datapanel-demo catalog --mode live
 Edit [selection.mbp20.json](../examples/training/selection.mbp20.json) using available market, symbol and UTC dates. Choose 120–5,000 observations for this small example. Prepare inputs and a quote without starting training:
 
 ```bash
-python examples/training/cpu_model.py --mode live --selection examples/training/selection.mbp20.json --features examples/training/custom_features.py --work-dir work/my-live-model --profile cpu-small --allow-writes --wall-seconds 120 --max-credits 1
+python examples/training/cpu_model.py --mode live --selection examples/training/selection.mbp20.json --features examples/training/custom_features.py --work-dir work/my-live-model --profile cpu-small --allow-writes --wall-seconds 120 --max-usage-percent 5
 ```
 
-This creates private planning assets. Review the quote, then run the same command with `--submit` appended to start training. The credit limit caps the quote you accept; the wall limit applies to this introductory job.
+This creates private planning assets. Review the quote, then run the same command with `--submit` appended to start training. `--max-usage-percent` caps the share of weekly usage you accept; the wall limit applies to this introductory job.
 
 If polling ends while the job is pending, rerun the same command with the same directory to continue. Keep `run.json`; removing it may lose the ability to resume safely. Use a new directory when changing code or the data selection.
 

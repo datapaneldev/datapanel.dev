@@ -155,7 +155,7 @@ class DataPanel:
                 continue
             messages = {
                 401: "Invalid or missing API key",
-                402: "Insufficient quota or credits",
+                402: "Weekly compute usage or data quota exhausted",
                 403: "Access denied",
                 404: "Resource unavailable for this account",
                 409: "Conflict; inspect coverage or current task state",

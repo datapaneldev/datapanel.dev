@@ -192,6 +192,26 @@ def test_invalid_quote_budget_rejected_before_upload(budget):
             prepare_quote(client, catalog_rows()[0], max_credits=budget)
 
 
+@pytest.mark.parametrize("cap", ["0", "-1", "NaN", "100.1"])
+def test_invalid_usage_cap_rejected_before_upload(cap):
+    from datapanel_agent.workflows import prepare_quote
+
+    with client_for(lambda _: pytest.fail("invalid cap must not create assets")) as client:
+        with pytest.raises(ValueError):
+            prepare_quote(client, catalog_rows()[0], max_usage_percent=cap)
+
+
+def test_quote_reports_usage_percent_and_enforces_cap():
+    from datapanel_agent.workflows import prepare_quote
+
+    client, _ = mock_client()
+    with client:
+        quote = prepare_quote(client, catalog_rows()[0], max_usage_percent=5)["quote"]
+        assert quote["max_usage_percent"] == 0.1 and "maximum_charged_credits" not in quote
+        with pytest.raises(ValueError, match="usage cap"):
+            prepare_quote(client, catalog_rows()[0], max_usage_percent="0.05")
+
+
 def test_source_limit_rejected_before_upload():
     with client_for(lambda _: pytest.fail("must validate locally"), allow_writes=True) as client:
         with pytest.raises(ValueError):

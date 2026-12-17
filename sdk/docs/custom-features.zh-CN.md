@@ -36,7 +36,7 @@ python -m pip install -e ".[dev]"
 python examples/training/cpu_model.py --features examples/training/custom_features.py --work-dir work/my-first-model
 ```
 
-这一步使用合成行情，在本机运行，不访问 DataPanel、不消耗平台积分。完成后打开 `work/my-first-model/outputs/result.json`：
+这一步使用合成行情，在本机运行，不访问 DataPanel、不计入平台算力用量。完成后打开 `work/my-first-model/outputs/result.json`：
 
 - `model.architecture` 是 `linear_4_to_1`：四个特征输入，一个预测输出。
 - `model.feature_order` 是特征顺序。
@@ -116,7 +116,7 @@ datapanel-demo account --mode live
 datapanel-demo catalog --mode live
 ```
 
-账户需要具备 CPU 任务执行权限及足够积分。若提示未获准执行，先处理账户权限，重复提交不会解除限制。
+账户需要具备 CPU 任务执行权限及足够的本周剩余用量。若提示未获准执行，先处理账户权限，重复提交不会解除限制。
 
 ## 6. 选择市场、品种和时间段
 
@@ -141,16 +141,16 @@ datapanel-demo catalog --mode live
 先运行下面一行，准备训练输入并查看报价；此时不会启动训练。准备过程会创建私有资产及数据快照。
 
 ```bash
-python examples/training/cpu_model.py --mode live --selection examples/training/selection.mbp20.json --features examples/training/custom_features.py --work-dir work/my-live-model --profile cpu-small --allow-writes --wall-seconds 120 --max-credits 1
+python examples/training/cpu_model.py --mode live --selection examples/training/selection.mbp20.json --features examples/training/custom_features.py --work-dir work/my-live-model --profile cpu-small --allow-writes --wall-seconds 120 --max-usage-percent 5
 ```
 
 确认报价后，加上 `--submit` 启动任务：
 
 ```bash
-python examples/training/cpu_model.py --mode live --selection examples/training/selection.mbp20.json --features examples/training/custom_features.py --work-dir work/my-live-model --profile cpu-small --allow-writes --submit --wall-seconds 120 --max-credits 1
+python examples/training/cpu_model.py --mode live --selection examples/training/selection.mbp20.json --features examples/training/custom_features.py --work-dir work/my-live-model --profile cpu-small --allow-writes --submit --wall-seconds 120 --max-usage-percent 5
 ```
 
-`--max-credits 1` 是本次可接受的报价上限，`--wall-seconds 120` 是这个小样例的运行时限。Demo 会上传特征源码、提交任务、查询进度，并在完成后下载模型和验证文件完整性。
+`--max-usage-percent 5` 是本次可接受的报价上限（占本周用量的百分比），`--wall-seconds 120` 是这个小样例的运行时限。Demo 会上传特征源码、提交任务、查询进度，并在完成后下载模型和验证文件完整性。
 
 如果本次查询结束时仍在排队或运行，**重新执行相同命令、保留同一个运行目录**，即可继续查询原任务。不要删掉 `run.json` 后反复提交。修改了特征或时间范围，则使用新的运行目录，例如 `work/my-live-model-v2`。
 
@@ -190,6 +190,6 @@ python predict_my_model.py
 | 无权限或 API key 无效 | 先运行账户查询，核对 key 及账户执行权限 |
 | 字段缺失或数据行数不符 | 核对选择的是 MBP-20，检查目录覆盖，缩小或调整区间 |
 | 特征输出包含 NaN / Inf | 检查除零和缺失值；显式处理，不要假定所有档位都有数量 |
-| 报价超过预算 | 核对资源与时限；确认接受费用后才提高 `--max-credits` |
+| 报价超过预算 | 核对资源与时限；确认接受后才提高 `--max-usage-percent` |
 | 查询结束但任务未完成 | 用相同命令与原运行目录续接，不创建重复任务 |
 | 模型表现不好 | 比较验证误差与基线；流程成功并不保证预测有效 |

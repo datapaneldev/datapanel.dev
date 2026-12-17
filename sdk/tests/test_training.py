@@ -144,7 +144,7 @@ class FakeControl:
 
     def quote(self, body):
         self.posts.append("quote")
-        return {"quote_id": "quote1", "maximum_charged_credits": ".2"}
+        return {"quote_id": "quote1", "max_usage_percent": 0.2, "fits_remaining": True}
 
     def submit_job(self, body, key):
         manifest = json.loads((self.work / "run.json").read_text())

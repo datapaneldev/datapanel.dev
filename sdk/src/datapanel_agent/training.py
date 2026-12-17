@@ -228,16 +228,20 @@ def live_training(
     *,
     backend="cpu",
     profile="cpu-small",
-    max_credits="1",
+    max_usage_percent=None,
     wall_seconds=120,
     submit=False,
     max_polls=12,
     interval=5,
     feature_source=None,
+    max_credits=None,
 ):
-    budget = Decimal(max_credits)
-    if not budget.is_finite() or budget <= 0:
-        raise ValueError("Credit cap must be finite and positive")
+    cap = None if max_usage_percent is None else Decimal(str(max_usage_percent))
+    if cap is not None and (not cap.is_finite() or not 0 < cap <= 100):
+        raise ValueError("Usage cap must be a percentage in (0, 100]")
+    budget = None if max_credits is None else Decimal(str(max_credits))
+    if budget is not None and (not budget.is_finite() or budget <= 0):
+        raise ValueError("Legacy budget must be finite and positive")
     if type(wall_seconds) is not int or not 1 <= wall_seconds <= 43200:
         raise ValueError("Wall seconds must be an integer in 1..43200")
     if type(max_polls) is not int or not 1 <= max_polls <= 120:
@@ -259,7 +263,8 @@ def live_training(
         "config": config,
         "profile": profile,
         "wall_seconds": wall_seconds,
-        "max_credits": str(budget),
+        "max_usage_percent": None if cap is None else str(cap),
+        **({} if budget is None else {"max_credits": str(budget)}),
         "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
     }
     state = json.loads(path.read_text()) if path.exists() else {"spec": spec}
@@ -288,15 +293,25 @@ def live_training(
                 "source_artifact_id": state["source"]["id"],
                 "dataset_snapshot_id": state["snapshot"]["id"],
                 "max_wall_seconds": wall_seconds,
-                "max_credits": str(budget),
+                **({} if budget is None else {"max_credits": str(budget)}),
             }
         )
         save_json(path, state)
-    charged = Decimal(state["quote"]["maximum_charged_credits"])
-    if not charged.is_finite() or charged < 0 or charged > budget:
-        raise ValueError("Server quote exceeds the explicit credit cap")
+    quote = state["quote"]
+    if quote.get("fits_remaining") is False:
+        raise ValueError("Quote exceeds the remaining weekly compute usage")
+    if cap is not None and Decimal(str(quote.get("max_usage_percent", 0))) > cap:
+        raise ValueError("Server quote exceeds the explicit usage cap")
+    if budget is not None and "maximum_charged_credits" in quote:
+        charged = Decimal(str(quote["maximum_charged_credits"]))
+        if not charged.is_finite() or charged < 0 or charged > budget:
+            raise ValueError("Server quote exceeds the explicit budget")
     if not submit and "job_id" not in state:
-        return {"status": "quoted", "submitted": False, "maximum_credits": str(charged)}
+        return {
+            "status": "quoted",
+            "submitted": False,
+            "max_usage_percent": state["quote"].get("max_usage_percent"),
+        }
     if "job_id" not in state:
         if "idempotency_key" not in state:
             state["idempotency_key"] = str(uuid.uuid4())
@@ -372,7 +387,10 @@ def main(default_backend="cpu"):
     parser.add_argument("--work-dir", type=Path, default=Path("work/training"))
     parser.add_argument("--allow-writes", action="store_true")
     parser.add_argument("--submit", action="store_true")
-    parser.add_argument("--max-credits", default="1")
+    parser.add_argument(
+        "--max-usage-percent", help="Refuse quotes above this share of weekly compute usage"
+    )
+    parser.add_argument("--max-credits", help=argparse.SUPPRESS)
     parser.add_argument("--wall-seconds", type=int, default=120)
     parser.add_argument("--max-polls", type=int, default=12)
     args = parser.parse_args()
@@ -401,6 +419,7 @@ def main(default_backend="cpu"):
                     args.work_dir,
                     backend=args.backend,
                     profile=args.profile or "cpu-small",
+                    max_usage_percent=args.max_usage_percent,
                     max_credits=args.max_credits,
                     wall_seconds=args.wall_seconds,
                     submit=args.submit,
