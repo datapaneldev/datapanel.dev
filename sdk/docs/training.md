@@ -12,7 +12,7 @@ Start with [editable user features](custom-features.md). Input dimension follows
 python examples/training/cpu_model.py --work-dir work/cpu-fixture
 ```
 
-This runs a small deterministic 600-row synthetic fixture in a subprocess. It needs no key, network, remote resources or paid credits. Read `outputs/result.json` for weights, scaler, time splits, MSE against a zero-prediction baseline and three reload probes. `verification.json` records the downloaded-format reload check. Synthetic prediction gains are not trading performance.
+This runs a small deterministic 600-row synthetic fixture in a subprocess. It needs no key, network, remote resources or weekly compute usage. Read `outputs/result.json` for weights, scaler, time splits, MSE against a zero-prediction baseline and three reload probes. `verification.json` records the downloaded-format reload check. Synthetic prediction gains are not trading performance.
 
 ## Run through DataPanel
 
@@ -21,7 +21,7 @@ Use the authenticated catalog to write a real, small selection to `work/selectio
 ```bash
 python examples/training/cpu_model.py --mode live \
   --selection work/selection.json --work-dir work/cpu-live \
-  --profile cpu-small --allow-writes --wall-seconds 120 --max-credits 1
+  --profile cpu-small --allow-writes --wall-seconds 120 --max-usage-percent 5
 ```
 
 Add `--submit` when this job is authorized. Planning writes private source/snapshot/quote assets but does not submit a job. Execution checks the current service gate; it never bypasses it. Repeat the same command and work directory to resume. An unfinished polling response is not a cancellation or successful training result.
@@ -45,7 +45,7 @@ The platform supplies read-only `DP_INPUT_DIR` and writable `DP_OUTPUT_DIR`, run
 python examples/training/gpu_model.py --mode live \
   --selection work/selection.json --work-dir work/gpu-live \
   --profile ACTUAL_PUBLISHED_SINGLE_GPU_PROFILE --allow-writes --submit \
-  --wall-seconds 120 --max-credits 1
+  --wall-seconds 120 --max-usage-percent 5
 ```
 
 The profile must advertise one real GPU and the platform must provide compatible PyTorch/CUDA. No package installation or CPU fallback occurs. Missing CUDA or an allocation mismatch fails. Running the GPU entry in its default offline mode exits with a documented blocked status; that verifies the guard, not GPU training. This tiny model validates execution plumbing, not GPU speed.

@@ -2,7 +2,7 @@
 
 [场景总览](../README.zh-CN.md#场景导航) · [完整契约](api-contract.md)
 
-> 为这份源码和数据申请 cpu-small、60 秒、最多 1 积分的特征计算报价；到报价为止，不启动任务。
+> 为这份源码和数据申请 cpu-small、60 秒、最多占本周用量 5% 的特征计算报价；到报价为止，不启动任务。
 
 ## 本地运行
 
@@ -14,7 +14,7 @@ python examples/08_quote.py
 
 ## 运行结果如何生成
 
-先读取资源 profile，上传源码、冻结快照，再 POST quotes。核对 maximum_charged_credits 不超过明确预算，返回可审查的 job_request。
+先读取资源 profile，上传源码、冻结快照，再 POST quotes。核对 `max_usage_percent` 不超过明确上限、`fits_remaining` 不为 false，返回可审查的 job_request。
 
 ## 输入与前提
 

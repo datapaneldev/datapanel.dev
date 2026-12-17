@@ -1,7 +1,7 @@
 """Upload one strategy, freeze a 1-minute bar snapshot, run it and print the result.
 
-    export DATAPANEL_API_KEY=...   # never commit it
-    python submit.py pair_spread --symbols btc_usdt,eth_usdt
+export DATAPANEL_API_KEY=...   # never commit it
+python submit.py pair_spread --symbols btc_usdt,eth_usdt
 """
 
 import argparse
@@ -29,7 +29,12 @@ def main():
     parser.add_argument("--market", default="binance_usdt_swap")
     parser.add_argument("--start", default="2024-02-01T00:00:00Z")
     parser.add_argument("--end", default="2024-05-01T00:00:00Z")
-    parser.add_argument("--max-credits", default="5")
+    parser.add_argument(
+        "--max-usage-percent",
+        type=float,
+        default=5.0,
+        help="Refuse the quote if it may use more than this share of your weekly compute usage",
+    )
     parser.add_argument("--wall-seconds", type=int, default=600)
     args = parser.parse_args()
     key = os.environ.get("DATAPANEL_API_KEY")
@@ -37,7 +42,9 @@ def main():
         raise SystemExit("Set DATAPANEL_API_KEY")
     symbols = (args.symbols or DEFAULT_SYMBOLS[args.strategy]).split(",")
 
-    with httpx.Client(base_url="https://datapanel.dev", headers={"X-API-Key": key}, timeout=90) as api:
+    with httpx.Client(
+        base_url="https://datapanel.dev", headers={"X-API-Key": key}, timeout=90
+    ) as api:
 
         def call(method, path, **kwargs):
             response = api.request(method, path, **kwargs)
@@ -45,19 +52,55 @@ def main():
                 raise SystemExit(f"{path}: HTTP {response.status_code} {response.text[:200]}")
             return response.json()
 
-        source = call("POST", "/v1/compute/sources",
-                      json={"filename": f"{args.strategy}.py", "content": bundle(args.strategy)})
-        snapshot = call("POST", "/v1/compute/data-selections/multi",
-                        json={"market": args.market, "data_type": "bar_1m_raw", "symbols": symbols,
-                              "start": args.start, "end": args.end})
+        source = call(
+            "POST",
+            "/v1/compute/sources",
+            json={"filename": f"{args.strategy}.py", "content": bundle(args.strategy)},
+        )
+        snapshot = call(
+            "POST",
+            "/v1/compute/data-selections/multi",
+            json={
+                "market": args.market,
+                "data_type": "bar_1m_raw",
+                "symbols": symbols,
+                "start": args.start,
+                "end": args.end,
+            },
+        )
         ids = {"source_artifact_id": source["id"], "dataset_snapshot_id": snapshot["id"]}
-        quote = call("POST", "/v1/compute/quotes",
-                     json={"workspace_id": "default", "kind": "backtest", "profile": "cpu-rootless-v1",
-                           "max_wall_seconds": args.wall_seconds, "max_credits": args.max_credits, **ids})
-        job = call("POST", "/v1/compute/jobs", headers={"Idempotency-Key": str(uuid.uuid4())},
-                   json={"workspace_id": "default", "quote_id": quote.get("id") or quote["quote_id"],
-                         "resource_profile": "cpu-rootless-v1", "kind": "backtest",
-                         "wall_seconds": args.wall_seconds, **ids})
+        quote = call(
+            "POST",
+            "/v1/compute/quotes",
+            json={
+                "workspace_id": "default",
+                "kind": "backtest",
+                "profile": "cpu-rootless-v1",
+                "max_wall_seconds": args.wall_seconds,
+                **ids,
+            },
+        )
+        if (
+            quote.get("fits_remaining") is False
+            or quote.get("max_usage_percent", 0) > args.max_usage_percent
+        ):
+            raise SystemExit(
+                f"Quote may use {quote.get('max_usage_percent')}% of weekly usage; "
+                f"remaining {quote.get('compute_usage', {}).get('remaining_percent')}%"
+            )
+        job = call(
+            "POST",
+            "/v1/compute/jobs",
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+            json={
+                "workspace_id": "default",
+                "quote_id": quote.get("id") or quote["quote_id"],
+                "resource_profile": "cpu-rootless-v1",
+                "kind": "backtest",
+                "wall_seconds": args.wall_seconds,
+                **ids,
+            },
+        )
         print("job", job["job_id"])
         while job["status"] not in DONE:
             time.sleep(10)

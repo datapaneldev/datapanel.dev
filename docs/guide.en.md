@@ -48,7 +48,7 @@ List datasets, symbols, date coverage and market fields available to my account.
 
 ### Parallel parameter search
 
-Design parallel LightGBM experiments on available crypto 1-minute bars across label horizons, parameters and seeds. Use chronological train/validation and independent OOS. Freeze parameters before OOS. Show experiment count, resources and credit quote; wait for my confirmation before submitting.
+Design parallel LightGBM experiments on available crypto 1-minute bars across label horizons, parameters and seeds. Use chronological train/validation and independent OOS. Freeze parameters before OOS. Show experiment count, resources and the quote (maximum share of weekly usage); wait for my confirmation before submitting.
 
 [Use in workbench](https://datapanel.dev/workbench.html?lang=en&preset=search)
 
@@ -66,7 +66,7 @@ Check timestamps, features, labels and execution timing for look-ahead leakage. 
 
 ### Task status and results
 
-Check my own queue/running tasks, credit usage and results. Explain failures and retry options without automatically resubmitting. Interpret actual IC, Sharpe, turnover, drawdown and OOS curves, with reproducible steps.
+Check my own queue/running tasks, weekly usage and results. Explain failures and retry options without automatically resubmitting. Interpret actual IC, Sharpe, turnover, drawdown and OOS curves, with reproducible steps.
 
 [Use in workbench](https://datapanel.dev/workbench.html?lang=en&preset=jobs)
 
@@ -78,13 +78,13 @@ Check my available stock data, fields and dates, then design cross-sectional mom
 
 ### Compare model training
 
-Compare LightGBM, XGBoost, CatBoost and PyTorch using identical published data, features, labels and chronological splits. Check the runtime and available CPU/GPU, freeze seeds and record versions. Select on validation before independent OOS; compare quality, training time and credit cost. Present the plan and quote, then wait for confirmation.
+Compare LightGBM, XGBoost, CatBoost and PyTorch using identical published data, features, labels and chronological splits. Check the runtime and available CPU/GPU, freeze seeds and record versions. Select on validation before independent OOS; compare quality, training time and share of weekly usage. Present the plan and quote, then wait for confirmation.
 
 [Use in workbench](https://datapanel.dev/workbench.html?lang=en&preset=model_compare)
 
 ### Trading costs and capacity
 
-Use my actual signals and available data to study sensitivity to fees, slippage, fill latency and funding, plus capacity across position sizes and participation rates. Distinguish bar approximations from replay and state limitations when depth or trades are missing. Report break-even costs, comparisons and next validation steps; quote resources and credits before execution.
+Use my actual signals and available data to study sensitivity to fees, slippage, fill latency and funding, plus capacity across position sizes and participation rates. Distinguish bar approximations from replay and state limitations when depth or trades are missing. Report break-even costs, comparisons and next validation steps; quote resources and weekly usage before execution.
 
 [Use in workbench](https://datapanel.dev/workbench.html?lang=en&preset=cost_sensitivity)
 
@@ -94,7 +94,7 @@ Market data → features → CPU/GPU training → prediction and backtesting →
 
 Licensed market data is used inside the platform for features, training and validation. Check the catalog for actual versions and coverage.
 
-Register and verify your email. Use your API key to check profiles, permissions and budgets before submitting compute jobs. Read the compute guide before spending credits.
+Register and verify your email. Use your API key to check profiles, permissions and budgets before submitting compute jobs. Read the compute guide before running requests that count toward compute usage.
 
 [Quantitative computing](https://datapanel.dev#compute)
 
@@ -219,7 +219,7 @@ dt = datetime.fromtimestamp(seconds, timezone.utc).replace(microsecond=nanosecon
 # Prices and quantities: use decimal.Decimal when exact decimal arithmetic matters.
 ```
 
-For Tardis fields, refer to the [official CSV schema](https://docs.tardis.dev/downloadable-csv-files). Other datasets follow their sampled source schemas.
+For field definitions, refer to the official CSV schema. Other datasets follow their sampled source schemas.
 
 ## Python · Query your research environment
 
@@ -244,20 +244,20 @@ for path in ["/v1/me", "/v1/catalog", "/v1/compute/profiles"]:
 
 ## Six plans for quantitative research compute
 
-One subscription connects research data, CPU/GPU compute and private artifacts. Compute credits reset Friday at 16:00 (UTC+8).
+One subscription connects research data, CPU/GPU compute and private artifacts. Compute usage resets Friday at 16:00 (UTC+8).
 
-| Plan | Price · USDT / month | Research environment | Weekly compute credits |
+| Plan | Price · USDT / month | Research environment | Weekly compute usage |
 | --- | --- | --- | --- |
-| New-user trial | 0 | Compute beside licensed research data | 50 |
-| Education | 59.94 | Compute beside licensed research data | 1,450 |
-| Standard | 99.9 | Compute beside licensed research data | 2,400 |
-| Professional | 299.9 | Compute beside licensed research data | 7,200 |
-| Enterprise | 999.9 | Compute beside licensed research data | 25,000 |
-| Unlimited | 9999.9 | Compute beside licensed research data | No cumulative credit cap |
+| New-user trial | 0 | Compute beside licensed research data | Baseline (1×) |
+| Education | 59.94 | Compute beside licensed research data | 40× trial usage |
+| Standard | 99.9 | Compute beside licensed research data | 40× trial usage |
+| Professional | 299.9 | Compute beside licensed research data | 120× trial usage |
+| Enterprise | 999.9 | Compute beside licensed research data | 400× trial usage |
+| Unlimited | 9999.9 | Compute beside licensed research data | Unlimited usage |
 
-1 credit equals one allocated CPU unit-hour, including 2 GiB RAM per unit. Extra RAM costs 0.05 credits per GiB-hour. GPU rates vary by model; review the quote before submission.
+Usage converts allocated CPU/GPU, memory and runtime into a percentage of your weekly usage; GPU tasks use it faster. The quote shows the maximum share of weekly usage a task can use before you submit.
 
-Credits are issued weekly without rollover. Billing uses allocated resources and verified runtime; queuing is free. Check your account and quote for profiles, permissions and budgets.
+Usage is weekly, resets Friday 16:00 (UTC+8) and does not roll over. Tasks count allocated resources and verified runtime; queuing does not count. Check your account page and quote for remaining usage, profiles and permissions.
 
 One 30-day trial, bound to one IP on first use. Education eligibility requires review.
 
@@ -287,7 +287,7 @@ Define features, labels and models in code, bind versioned data snapshots, resou
 
 Code, predictions and sealed results belong to your account. Retrieve private assets with your API key; every download checks authorization. Each export must be under 1 GB.
 
-Check profiles, permissions and budgets before submission. Reserve credits, queue work, track status through the API and retrieve results. Quotas, concurrency and time limits bound resource use.
+Check profiles, permissions and remaining weekly usage before submission. Confirm the quote, queue work, track status through the API and retrieve results. Usage, concurrency and time limits bound resource use.
 
 ### Rigorous backtesting and cross-checks
 
@@ -295,7 +295,7 @@ The underlying C++ engine implements tick-event replay and latency-aware matchin
 
 Combine time-based splits, out-of-sample evaluation, prediction-availability checks and data versioning to reduce simulation error, overfitting and look-ahead risk. Engine agreement does not establish strategy validity or guarantee live returns.
 
-Check data granularity, execution assumptions, latency and costs when choosing a backtest method. Minute-bar examples do not replace tick replay or comparisons between engines.
+Multi-input integration and accounting consistency have been checked on synthetic minute data. Real-tick execution fidelity and dual-engine parity require separate acceptance.
 
 ### Prediction-file format
 
@@ -343,8 +343,88 @@ Interactive requests use your account permissions and consume applicable quotas.
 
 ## AI Quant Workbench
 
-After signing in, describe your research goal. AI can read the official guide, SDK, demos, your data catalog, profiles and credits, and search public sources. Datapanel private AI processes conversations and research context without automatic cloud fallback; public search sends only search terms to a separate search provider; never include credentials or unauthorized strategies.
+After signing in, describe your research goal. AI can read the official guide, SDK, demos, your data catalog, profiles and weekly usage, and search public sources. Datapanel private AI processes conversations and research context without automatic cloud fallback; public search sends only search terms to a separate search provider; never include credentials or unauthorized strategies.
 
-Ask AI to read the demo and verify fields and time splits. Review a complete Python script in the task editor, select available data and profile, then inspect the quote and confirm submission. Quotes do not execute code; submission reserves credits. Keep the job ID, check status and export private results after success. Browser downloads verify SHA256 and are limited to 128 MiB; use the SDK for larger results.
+Ask AI to read the demo and verify fields and time splits. Review a complete Python script in the task editor, select available data and profile, then inspect the quote and confirm submission. Quotes do not execute code; a submitted task counts toward your weekly usage based on actual runtime. Keep the job ID, check status and export private results after success. Browser downloads verify SHA256 and are limited to 128 MiB; use the SDK for larger results.
 
 [Open AI Workbench](https://datapanel.dev/workbench.html) · [文档与 SDK 示例索引](https://datapanel.dev/ai-resources.json) · [下载研究 Skill](https://datapanel.dev/datapanel-research-skill.md)
+
+## Queue progress
+
+`GET /v1/compute/jobs/{job_id}` returns a `queue` object while the job waits.
+
+`queue.phase` is one of `waiting_for_input_slot`, `preparing_inputs`,
+`submitting_to_compute`, `waiting_for_compute_node`, `running`, `finalizing`, `done`.
+`queue.jobs_ahead` counts earlier jobs in the same phase (all users, counts only);
+`queue.blocked_by` is `your_other_job_preparing_inputs`, `all_input_slots_busy`,
+`compute_node_busy` or `null`; `queue.waited_seconds` is the time since
+submission; `queue.input_slots` shows `in_use`, `limit` (8 platform-wide) and
+`per_user_limit` (1); While the scheduler holds the job for CPU and memory, `status` is `QUEUED`
+with `reason` `WAITING_FOR_COMPUTE_NODE` (`platform_status` keeps the internal
+state). Keep polling; do not resubmit.
+`queue.recent_median_wait_seconds` is the median
+submit-to-start time of the last 30 successful jobs. It is a recent
+observation, not a promise.
+
+```json
+"queue": {"phase": "waiting_for_input_slot", "jobs_ahead": 1,
+          "blocked_by": "your_other_job_preparing_inputs", "waited_seconds": 348,
+          "input_slots": {"in_use": 2, "limit": 8, "per_user_limit": 1},
+          "recent_median_wait_seconds": 235}
+```
+
+## Program logs and progress
+
+Use the execution capabilities returned for your job. Program logs come from your code's `stderr`; platform events describe scheduling and state. They are shown separately. Logs that an older job never collected cannot be reconstructed. Flush stderr promptly. Keep `stdout` for the runtime's final result JSON rather than ordinary log messages.
+
+```python
+import json
+import sys
+
+def report_progress(processed, total):
+    print("DP_PROGRESS " + json.dumps({
+        "processed": processed,
+        "total": total,
+        "unit": "risk_paths"
+    }), file=sys.stderr, flush=True)
+
+print("input validation completed", file=sys.stderr, flush=True)
+# Call after a real unit of work has completed.
+report_progress(256, 196608)
+```
+
+Each progress line starts with `DP_PROGRESS ` and contains exactly `processed`, `total`, and `unit`. Counts must be integers, not booleans, with `0 <= processed <= total <= 10**15` and `total > 0`. The unit matches `[A-Za-z][A-Za-z0-9_]{0,23}`. Keep the total and unit fixed within a job, and only increase the processed count. Do not reset progress between phases. If the total is unknown, write ordinary logs without inventing a percentage.
+
+Progress is labeled `user_reported`: it is a statement from your program, not evidence of successful completion or billing. At100%, the platform may still save results, release resources and settle charges. Use the final job status and bill. A stale progress report alone does not prove that a job stopped.
+
+Read your own job with `GET /v1/compute/jobs/{job_id}/logs`, follow returned cursors and polling guidance, and honor429 `Retry-After`. Logs retain a bounded tail: the collector keeps128 recent lines and the ledger at most512. A line captures up to512 bytes and displays at most256 sanitized characters. Check availability, dropped counts, truncation and stale indicators; the tail is not a complete history. Invalid or decreasing progress does not update the displayed progress. Never log keys or personal sensitive data; filtering cannot replace keeping secrets out of logs.
+
+Result downloads still require authentication. Verify the saved file's byte count and SHA256. A browser download prompt means saving has started; confirm the local file exists and opens. Canceling the save is not a complete download.
+
+
+## Current API availability
+
+For multi-turn AI conversations, use `POST /v1/ai/chat` with client-managed `messages` history. Read `GET /v1/ai/status` for availability and account limits. `/v1/ai/conversations` is currently unavailable; multi-turn chat does not require that alias.
+
+Campaigns currently support planning operations only. Creating, reading or cancelling a plan does not run training or evaluation. `POST /v1/research/sessions/{session_id}/campaigns/{campaign_id}/start` currently returns `503` without starting compute. Repeated retries do not enable execution.
+
+`GET /v1/research/campaign-capabilities`, `GET .../{campaign_id}/manifest` and `POST .../{campaign_id}/attempts/{attempt_id}/refresh-result` are currently unavailable. A local plan, combination count or candidate interface is not an executed job, trained model or result.
+
+To run research code, use the available individual compute-job API: check data, account permissions and profiles, obtain a quote, then submit separately within an authorized budget. Keep the job ID and verify terminal status, result SHA256 and charges. Automated campaign execution, comparison and best-model selection are not currently available.
+
+
+## GRU checkpoint restore evidence
+
+Read `GET /v1/research/sessions/{session_id}/gru/checkpoints/{checkpoint_id}/resume-evidence` with your API key and identifiers from your own checkpoint list. This returns retained evidence without starting training, consuming a checkpoint or counting toward compute usage. Check `checkpoint_sha256` against the list metadata.
+
+Each unit reports `load_status` and `first_step_status` as `RECORDED` or `NOT_RECORDED`. A load receipt compares eight state groups: model, optimizer, CPU and CUDA random state, sampler, normalization, progress, and best-validation state. Version 2 may additionally retain `resume_witness.first_step`, captured after the first actual optimizer step and before further work. Its step count is the restored count plus one; its elapsed time is the restored time plus `step_seconds`. Cumulative progress includes earlier units once.
+
+`NOT_RECORDED` means no receipt was stored for that boundary. A completed unit can have a load receipt without another optimizer step. Reading or verifying an older archive cannot create a historical receipt. The endpoint reports recorded evidence, not research performance or investment qualification.
+
+A missing or foreign checkpoint returns `404`; failed integrity validation returns `409`. A busy evidence reader returns `503` with `Retry-After`; account rate limits may return `429`. Retry reads after the indicated delay. Production training budgets and continuation rules are unchanged.
+
+
+
+## Parquet CPU feature tasks
+
+`cpu-rootless-v2` is available to all accounts for Parquet feature and backtest tasks. Check `GET /v1/compute/profiles`: the profile must be in your `enabled_profiles`, and `profile_capabilities` must enable your task kind (`features` or `backtest`). The current limit is two allocated CPUs, 6 GiB of guest memory and 24 hours (86,400 seconds). Inside the sandbox read Parquet with single-threaded `pyarrow` (no numpy or pandas); see the guide for a working example. Use exact catalog selections; available entries do not imply full market coverage. Existing CPU tasks and private result downloads keep their original task IDs and terms. [Parquet task guide](/docs/cpu-parquet.en.md).

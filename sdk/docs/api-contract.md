@@ -19,7 +19,7 @@ Source of truth for consumers: [DataPanel developer documentation](https://datap
 | `GET /v1/me` | User key | Account |
 | `GET /v1/catalog` | market, data_type, symbol, limit 1..500, offset | Discovery/audit/plan |
 | `GET /v1/compute/profiles` | User key | Capability discovery |
-| `GET /v1/compute/usage` | User key with access | Credits/ledger |
+| `GET /v1/compute/usage` | User key with access | Weekly usage percentage |
 | `POST /v1/compute/sources` | filename, content | Private source |
 | `POST /v1/compute/data-selections` | Selection | Dataset snapshot |
 | `POST /v1/compute/quotes` | Quote request below | Planning |
@@ -66,7 +66,6 @@ quote_request = {
     "source_artifact_id": source_id,
     "dataset_snapshot_id": snapshot_id,
     "max_wall_seconds": 60,
-    "max_credits": "1",  # decimal string, not binary float accounting
 }
 job_request = {
     "workspace_id": "default",
@@ -79,7 +78,7 @@ job_request = {
 }
 ```
 
-Field names differ intentionally: `profile/max_wall_seconds` in a quote; `resource_profile/wall_seconds` in a job. Quote responses identify the rate version, expiry and maximum metered/charged credits. Current generic profiles are returned as a map. Inspect the current service before assuming another schema.
+Field names differ intentionally: `profile/max_wall_seconds` in a quote; `resource_profile/wall_seconds` in a job. Quote responses identify the rate version, expiry and the job's maximum share of weekly usage (`max_usage_percent`), whether it fits the remaining allowance (`fits_remaining`) and current `compute_usage`. Current generic profiles are returned as a map. Inspect the current service before assuming another schema.
 
 ## Limits and meaning
 

@@ -8,7 +8,7 @@
 | `DATAPANEL_API_KEY` missing | Live mode has no forwarded key | Set the parent process environment; do not paste the key into chat |
 | `PermissionError: read-only` | Live write capability is off | Enable only for the user's authorized stateful workflow |
 | HTTP 401/403 | Key/access issue | Check own account and entitlement; do not retry using another identity |
-| HTTP 402 | Quota or credit constraint | Read account/usage; stop the stateful workflow |
+| HTTP 402 | Weekly compute usage or data quota exhausted | Read account/usage; stop the stateful workflow |
 | HTTP 409 | Coverage gap, conflict, state issue | Inspect selection and existing task; do not blindly resubmit |
 | HTTP 422 | Request/schema/limit mismatch | Compare exact field names and published profiles with the contract |
 | HTTP 429 | Rate or quota limit | Honor Retry-After; avoid concurrent polling loops |

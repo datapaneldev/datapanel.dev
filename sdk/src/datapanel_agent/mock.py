@@ -45,7 +45,18 @@ class MockAPI:
         body = json.loads(request.content) if request.content else {}
         self.calls.append((method, path))
         if path == "/v1/plans":
-            return self.response(plans=[{"id": "standard", "compute_credits": 500}])
+            return self.response(
+                plans=[
+                    {
+                        "id": "standard",
+                        "compute_usage": {
+                            "unlimited": False,
+                            "relative_allowance": 40.0,
+                            "period": "week",
+                        },
+                    }
+                ]
+            )
         if request.headers.get("X-API-Key") != "demo-only-not-a-real-key":
             return self.response(401, detail="Missing test credential")
         if path == "/v1/me":
@@ -54,7 +65,13 @@ class MockAPI:
                 active=True,
                 requests_per_minute=60,
                 usage={"used_bytes": 1024, "reserved_bytes": 0},
-                compute_credits=500,
+                compute_usage=dict(
+                    unlimited=False,
+                    used_percent=12.5,
+                    remaining_percent=87.5,
+                    period="week",
+                    resets_at="2026-12-18T16:00:00+08:00",
+                ),
                 access_tier="paid",
             )
         if path == "/v1/catalog":
@@ -83,11 +100,19 @@ class MockAPI:
         if path == "/v1/compute/usage":
             return self.response(
                 execution_enabled=False,
-                ledger_unit="microcredit",
-                amount=500000000,
-                reserved=0,
-                charged=0,
-                lifetime=[],
+                period={
+                    "id": "week:demo",
+                    "starts_at": "2026-12-11T16:00:00+08:00",
+                    "ends_at": "2026-12-18T16:00:00+08:00",
+                },
+                configured=True,
+                compute_usage=dict(
+                    unlimited=False,
+                    used_percent=12.5,
+                    remaining_percent=87.5,
+                    period="week",
+                    resets_at="2026-12-18T16:00:00+08:00",
+                ),
             )
         if path in ("/v1/compute/sources", "/v1/compute/data-selections"):
             source = path.endswith("sources")
@@ -113,10 +138,17 @@ class MockAPI:
             return self.response(
                 quote_id="demo_quote",
                 expires=int(time.time()) + 900,
-                billing_mode="credits",
+                billing_mode="included",
                 rate_version="demo-v1",
-                maximum_metered_credits="0.066667",
-                maximum_charged_credits="0.066667",
+                max_usage_percent=0.1,
+                fits_remaining=True,
+                compute_usage=dict(
+                    unlimited=False,
+                    used_percent=12.5,
+                    remaining_percent=87.5,
+                    period="week",
+                    resets_at="2026-12-18T16:00:00+08:00",
+                ),
                 execution_enabled=False,
             )
         if path == "/v1/compute/artifacts":

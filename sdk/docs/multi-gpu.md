@@ -34,10 +34,10 @@ DDP 每进程绑定一张设备；输入分片由程序显式完成。NCCL 的�
 python examples/training/multi_gpu_model.py --mode live \
   --selection work/selection.json --work-dir work/two-gpu-live \
   --profile ACTUAL_PUBLISHED_TWO_GPU_PROFILE --allow-writes \
-  --wall-seconds 120 --max-credits 1
+  --wall-seconds 120 --max-usage-percent 5
 ```
 
-先只报价；用户已授权该次测试且平台合同匹配时增加 `--submit`。无法在 1 积分内报价就停止，不自动扩大预算。不会用 CPU、单 GPU 或四卡 profile 代替请求的两卡。默认离线运行返回 `blocked`，不会制造两卡成功结果。
+先只报价；用户已授权该次测试且平台合同匹配时增加 `--submit`。报价超过本周用量 5% 或剩余用量不足就停止，不自动扩大上限。不会用 CPU、单 GPU 或四卡 profile 代替请求的两卡。默认离线运行返回 `blocked`，不会制造两卡成功结果。
 
 续接时使用同一运行目录和幂等键；不得通过删除 `run.json` 重复提交。创建作业前保存完整请求；`enabled_profiles` / `enabled_kinds` 存在时严格按列表准入，空列表不表示全部允许。旧 API 未提供这些字段时仍检查执行开关与资源规格；服务端是最终准入依据。
 

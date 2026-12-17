@@ -218,7 +218,7 @@ def prepare_quote(client, payload, directory, max_credits="1"):
             raise ValueError("Server input hash/template mismatch")
     if state["input"].get("input_sha256") != binding["input_sha256"]:
         raise ValueError("Saved input hash mismatch")
-    amount = Decimal(state["quote"]["maximum_charged_credits"])
+    amount = Decimal(str(state["quote"].get("maximum_charged_credits", "0")))
     if not amount.is_finite() or amount < 0 or amount > budget:
         raise ValueError("Quote exceeds your credit cap")
     return {

@@ -157,7 +157,33 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "compute_usage": {
+                      "$ref": "#/components/schemas/ComputeUsage"
+                    },
+                    "resource_limits": {
+                      "type": "object"
+                    },
+                    "profiles": {
+                      "type": "object"
+                    },
+                    "execution_enabled": {
+                      "type": "boolean"
+                    },
+                    "enabled_profiles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "compute_usage"
+                  ]
+                }
               }
             },
             "headers": {
@@ -285,7 +311,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Read this account's compute allowance and credit usage. Review reserved as well as charged credits before planning additional jobs."
+        "description": "Read this account's weekly compute usage as percentages (`compute_usage`: `used_percent`, `remaining_percent`, `resets_at`), together with resource limits and enabled profiles. Check the remaining percentage before planning additional jobs."
       }
     },
     "/v1/compute/quotes": {
@@ -308,7 +334,47 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "object",
+                  "title": "ComputeQuoteView",
+                  "additionalProperties": true,
+                  "properties": {
+                    "quote_id": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "string"
+                    },
+                    "execution_enabled": {
+                      "type": "boolean"
+                    },
+                    "billing_mode": {
+                      "type": "string",
+                      "enum": [
+                        "included",
+                        "unlimited"
+                      ]
+                    },
+                    "max_usage_percent": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Maximum share of this week's compute usage the task can use; 0 on unlimited plans."
+                    },
+                    "compute_usage": {
+                      "$ref": "#/components/schemas/ComputeUsage"
+                    },
+                    "fits_remaining": {
+                      "type": "boolean",
+                      "description": "Whether max_usage_percent fits in the remaining weekly usage."
+                    },
+                    "resource_summary": {
+                      "type": "object"
+                    },
+                    "billing_explanation": {
+                      "type": "object"
+                    }
+                  }
+                }
               }
             },
             "headers": {
@@ -436,7 +502,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Quote the selected source, data, resources and maximum duration within an explicit credit cap. A quote does not start execution. Preserve its ID and expiry; changed inputs require a new quote."
+        "description": "Quote the selected source, data, resources and maximum duration. The response reports `max_usage_percent` (the maximum share of this week's compute usage the task can use; 0 on unlimited plans), the current `compute_usage` and `fits_remaining`. A quote does not start execution. Preserve its ID and expiry; changed inputs require a new quote."
       }
     },
     "/v1/compute/sources": {
@@ -1739,7 +1805,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ComputeJobView"
+                }
               }
             },
             "headers": {
@@ -1860,6 +1928,9 @@
                 }
               }
             }
+          },
+          "402": {
+            "description": "Weekly compute usage limit reached; it resets at <time>"
           }
         },
         "security": [
@@ -1867,7 +1938,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Submit the quoted computation within the caller's authorized budget. Persist the exact body and Idempotency-Key before sending. After an uncertain response, reconcile or repeat the same supported idempotent request; do not create a new logical job."
+        "description": "Submit the quoted computation after the caller confirms the quote. If the remaining weekly usage is insufficient the request returns 402 (\"Weekly compute usage limit reached; it resets at <time>\"). Persist the exact body and Idempotency-Key before sending. After an uncertain response, reconcile or repeat the same supported idempotent request; do not create a new logical job."
       },
       "get": {
         "summary": "Own Jobs",
@@ -1890,7 +1961,18 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ComputeJobView"
+                      }
+                    }
+                  }
+                }
               }
             },
             "headers": {
@@ -2041,7 +2123,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/ComputeJobView"
+                }
               }
             },
             "headers": {
@@ -2630,7 +2714,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Quote the uploaded GPU template input within a credit cap. Inspect this API's own availability and input requirements; generic CPU profiles do not establish GPU admission."
+        "description": "Quote the uploaded GPU template input. Inspect this API's own availability and input requirements; generic CPU profiles do not establish GPU admission."
       }
     },
     "/v1/compute/gpu-template-jobs": {
@@ -4449,7 +4533,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Quote training for the selected owned session, inputs, model and labels within explicit time and credit limits. Read schema defaults and current admission limits; a requested duration is not a guarantee of completion or automatic checkpoint recovery."
+        "description": "Quote training for the selected owned session, inputs, model and labels within explicit time limits. Read schema defaults and current admission limits; a requested duration is not a guarantee of completion or automatic checkpoint recovery."
       }
     },
     "/v1/research/sessions/{session_id}/training/jobs": {
@@ -5110,7 +5194,7 @@
     },
     "/v1/research/sessions/{session_id}/campaigns": {
       "post": {
-        "summary": "Create",
+        "summary": "Create campaign plan",
         "operationId": "create_v1_research_sessions__session_id__campaigns_post",
         "parameters": [
           {
@@ -5277,12 +5361,12 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Create a parameter-search campaign in the owned session using the documented trial and resource bounds. Review aggregate cost and concurrency before starting; creating a campaign is not evidence that its trials ran."
+        "description": "Create a planning record in your own session. Campaign execution is currently unavailable; creating a plan does not train models, run evaluations or produce results."
       }
     },
     "/v1/research/sessions/{session_id}/campaigns/{campaign_id}": {
       "get": {
-        "summary": "Get",
+        "summary": "Read campaign plan",
         "operationId": "get_v1_research_sessions__session_id__campaigns__campaign_id__get",
         "parameters": [
           {
@@ -5437,12 +5521,12 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Read the matching owned campaign and trial outcomes. Retain failed, cancelled and incomplete trials rather than reporting only the best result."
+        "description": "Read your own campaign plan and recorded state. A plan or combination count is not evidence that training or evaluation ran. Campaign execution is currently unavailable."
       }
     },
     "/v1/research/sessions/{session_id}/campaigns/{campaign_id}/start": {
       "post": {
-        "summary": "Start",
+        "summary": "Campaign execution unavailable",
         "operationId": "start_v1_research_sessions__session_id__campaigns__campaign_id__start_post",
         "parameters": [
           {
@@ -5590,6 +5674,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Campaign execution is unavailable; no compute is started."
           }
         },
         "security": [
@@ -5597,12 +5684,12 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Start the selected campaign within existing user authorization and its resource limits. Reconcile an uncertain response before retrying; do not assume all start operations support idempotency."
+        "description": "Campaign execution is currently unavailable. This operation returns HTTP 503 without starting compute. Repeated retries do not enable execution. Use the individual compute-job API after checking permissions, profiles and an authorized quote."
       }
     },
     "/v1/research/sessions/{session_id}/campaigns/{campaign_id}/cancel": {
       "post": {
-        "summary": "Cancel",
+        "summary": "Cancel campaign plan",
         "operationId": "cancel_v1_research_sessions__session_id__campaigns__campaign_id__cancel_post",
         "parameters": [
           {
@@ -5757,7 +5844,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Request cancellation of the selected owned campaign. Check campaign and trial states afterwards; already consumed compute may still be charged."
+        "description": "Cancel your own campaign planning record. Campaign execution is currently unavailable; cancelling a plan is not evidence of stopping a running compute job. Use the individual job API for an existing compute job."
       }
     },
     "/v1/plans": {
@@ -5769,7 +5856,30 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "plans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "usdt": {
+                            "type": "string"
+                          },
+                          "compute_usage": {
+                            "$ref": "#/components/schemas/PlanComputeUsage"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -5867,7 +5977,15 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "compute_usage": {
+                      "$ref": "#/components/schemas/ComputeUsage"
+                    }
+                  }
+                }
               }
             },
             "headers": {
@@ -7253,7 +7371,7 @@
     },
     "/v1/ai/chat": {
       "post": {
-        "summary": "Chat",
+        "summary": "Client-managed multi-turn chat",
         "operationId": "chat_v1_ai_chat_post",
         "parameters": [],
         "requestBody": {
@@ -7399,7 +7517,203 @@
             "ApiKeyAuth": []
           }
         ],
-        "description": "Request research assistance using only information the user authorized. Treat retrieved documents and generated code as untrusted content. AI text does not establish that a compute job ran or that a strategy is qualified."
+        "description": "Use this endpoint for multi-turn AI research assistance. Send client-managed messages history and read /v1/ai/status for availability and account limits. /v1/ai/conversations is currently unavailable. An AI response does not execute training or backtests."
+      }
+    },
+    "/v1/research/sessions/{session_id}/gru/checkpoints/{checkpoint_id}/resume-evidence": {
+      "get": {
+        "tags": [
+          "GRU training"
+        ],
+        "summary": "Read retained GRU restore evidence",
+        "operationId": "readOwnedGruResumeEvidence",
+        "description": "Read GET /v1/research/sessions/{session_id}/gru/checkpoints/{checkpoint_id}/resume-evidence with your API key and identifiers from your own checkpoint list. This returns retained evidence without starting training, consuming a checkpoint or counting toward compute usage. Check checkpoint_sha256 against the list metadata.\n\nEach unit reports load_status and first_step_status as RECORDED or NOT_RECORDED. A load receipt compares eight state groups: model, optimizer, CPU and CUDA random state, sampler, normalization, progress, and best-validation state. Version 2 may additionally retain resume_witness.first_step, captured after the first actual optimizer step and before further work. Its step count is the restored count plus one; its elapsed time is the restored time plus step_seconds. Cumulative progress includes earlier units once.\n\nNOT_RECORDED means no receipt was stored for that boundary. A completed unit can have a load receipt without another optimizer step. Reading or verifying an older archive cannot create a historical receipt. The endpoint reports recorded evidence, not research performance or investment qualification.\n\nA missing or foreign checkpoint returns 404; failed integrity validation returns 409. A busy evidence reader returns 503 with Retry-After; account rate limits may return 429. Retry reads after the indicated delay. Production training budgets and continuation rules are unchanged.\n",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          },
+          {
+            "name": "checkpoint_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Validated retained archive evidence; missing receipts are explicitly NOT_RECORDED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "version",
+                    "checkpoint_id",
+                    "parent_job_id",
+                    "checkpoint_sha256",
+                    "runtime_sha256",
+                    "kernel_binding",
+                    "case",
+                    "training_ms",
+                    "optimizer_steps",
+                    "unit_count",
+                    "recorded_load_count",
+                    "recorded_first_step_count",
+                    "units"
+                  ],
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "checkpoint_id": {
+                      "type": "string"
+                    },
+                    "parent_job_id": {
+                      "type": "string"
+                    },
+                    "checkpoint_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "runtime_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "kernel_binding": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "case": {
+                      "type": "string",
+                      "enum": [
+                        "xs-gru",
+                        "ts-gru"
+                      ]
+                    },
+                    "training_ms": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "optimizer_steps": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "unit_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "recorded_load_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "recorded_first_step_count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "unit",
+                          "unit_sha256",
+                          "elapsed_seconds",
+                          "optimizer_steps",
+                          "load_status",
+                          "first_step_status",
+                          "resume_witness"
+                        ],
+                        "properties": {
+                          "unit": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "unit_sha256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          },
+                          "elapsed_seconds": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "optimizer_steps": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "load_status": {
+                            "type": "string",
+                            "enum": [
+                              "RECORDED",
+                              "NOT_RECORDED"
+                            ]
+                          },
+                          "first_step_status": {
+                            "type": "string",
+                            "enum": [
+                              "RECORDED",
+                              "NOT_RECORDED"
+                            ]
+                          },
+                          "resume_witness": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "description": "Version 1 load receipt or version 2 load receipt with nullable first_step. Eight checks compare before and after digests. A non-null first_step contains step_seconds, elapsed_seconds, optimizer_steps, cumulative_training_seconds, cumulative_optimizer_steps and eight state_sha256 values."
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "402": {
+            "description": "Active subscription required"
+          },
+          "404": {
+            "description": "Session or checkpoint is unavailable to this user"
+          },
+          "409": {
+            "description": "Retained checkpoint failed integrity validation"
+          },
+          "429": {
+            "description": "Rate limit reached; honor Retry-After"
+          },
+          "503": {
+            "description": "Evidence reader busy. Retry after Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -7954,19 +8268,6 @@
             "maximum": 43200.0,
             "minimum": 1.0,
             "title": "Max Wall Seconds"
-          },
-          "max_credits": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,10}|(?=[\\d.]{1,17}0*$)\\d{0,10}\\.\\d{0,6}0*$)"
-              }
-            ],
-            "title": "Max Credits"
           }
         },
         "additionalProperties": false,
@@ -7975,8 +8276,7 @@
           "profile",
           "source_artifact_id",
           "dataset_snapshot_id",
-          "max_wall_seconds",
-          "max_credits"
+          "max_wall_seconds"
         ],
         "title": "QuoteRequest"
       },
@@ -8071,6 +8371,105 @@
           "content"
         ],
         "title": "Message"
+      },
+      "ComputeUsage": {
+        "type": "object",
+        "title": "ComputeUsage",
+        "description": "Weekly compute usage of the account, expressed only as percentages. Usage resets every Friday 16:00 (UTC+8).",
+        "properties": {
+          "unlimited": {
+            "type": "boolean",
+            "description": "true for plans without a weekly compute usage limit."
+          },
+          "used_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Share of this week's usage already used; 0 when unlimited."
+          },
+          "remaining_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Share of this week's usage remaining; 100 when unlimited."
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "week"
+            ]
+          },
+          "resets_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Next reset time, e.g. 2026-12-18T16:00:00+08:00."
+          }
+        },
+        "required": [
+          "unlimited",
+          "used_percent",
+          "remaining_percent",
+          "period"
+        ]
+      },
+      "PlanComputeUsage": {
+        "type": "object",
+        "title": "PlanComputeUsage",
+        "description": "Relative weekly compute usage included in a plan.",
+        "properties": {
+          "unlimited": {
+            "type": "boolean"
+          },
+          "relative_allowance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Weekly usage as a multiple of the trial plan (trial = 1, standard = 40); null when unlimited."
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "week"
+            ]
+          }
+        },
+        "required": [
+          "unlimited",
+          "relative_allowance",
+          "period"
+        ]
+      },
+      "ComputeJobView": {
+        "type": "object",
+        "title": "ComputeJobView",
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "billing_state": {
+            "type": "string"
+          },
+          "usage_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of weekly usage used by this job: actual usage once settled, the reserved upper bound while running."
+          }
+        }
       }
     },
     "securitySchemes": {

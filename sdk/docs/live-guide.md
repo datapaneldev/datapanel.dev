@@ -23,7 +23,7 @@ datapanel-demo catalog --mode live
 datapanel-demo coverage --mode live
 ```
 
-完整分页上限会体现在 `truncated`。如果为 true，只能报告“已观察部分”。账户输出保留服务端字段和单位；微积分账本单位 `microcredit` 的 1,000,000 才等于 1 credit。不要将“套餐赠送积分”误当“可用余额”。
+完整分页上限会体现在 `truncated`。如果为 true，只能报告“已观察部分”。账户输出保留服务端字段和单位；算力用量只以 `compute_usage.remaining_percent`（本周剩余百分比）和 `resets_at` 表示，不要把套餐的相对倍数误当成可用余额。
 
 从结果中选一个真实分区，仅复制以下五个字段到 `work/selection.json`：
 
@@ -57,9 +57,9 @@ datapanel-demo quote --mode live --selection work/selection.json --allow-writes
 datapanel-demo execution-gate --mode live
 ```
 
-报价示例使用一个小型纯函数源码、`kind=features`、`cpu-small`、60 秒和 1 积分上限。它创建私有源码、数据快照及短期报价，保存可审查请求体，不 POST 作业。
+报价示例使用一个小型纯函数源码、`kind=features`、`cpu-small`、60 秒和本周用量 5% 的上限。它创建私有源码、数据快照及短期报价，保存可审查请求体，不 POST 作业。
 
-用户可在 Python 中调用 `prepare_quote` 并传入自己的源码、profile、kind、时限和积分上限。服务契约定义 `features/train/predict/backtest/build/export` 六种规划类型；这不证明对应 runtime 或 GPU 已开放。最小源码函数不是正式 guest dispatcher 协议。
+用户可在 Python 中调用 `prepare_quote` 并传入自己的源码、profile、kind、时限和用量百分比上限。服务契约定义 `features/train/predict/backtest/build/export` 六种规划类型；这不证明对应 runtime 或 GPU 已开放。最小源码函数不是正式 guest dispatcher 协议。
 
 Python 的显式 `submit_job` 先检查执行开关，再使用调用方提供的稳定幂等键。启动前应持久化该键和原始请求，并核对报价未过期。MCP 当前不暴露任务提交，避免把“帮我报价”解释成“启动计算”。
 

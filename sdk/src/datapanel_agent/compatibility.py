@@ -40,7 +40,6 @@ FIELDS = {
         "source_artifact_id",
         "dataset_snapshot_id",
         "max_wall_seconds",
-        "max_credits",
     },
     "/v1/compute/jobs": {
         "workspace_id",
