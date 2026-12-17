@@ -85,6 +85,31 @@ datapanel-demo data-access --mode live
 
 `selection.json` 必须来自真实目录，而不是直接复制 mock 日期。详见 [真实模式、预算和恢复](docs/live-guide.md)。需要状态变更的场景显式启用 `--allow-writes`；一次允许只对应用户授权的当前任务，不代表允许额外付费或运行任务。报价与启动分开，MCP 当前不提供远程作业提交工具。
 
+## 用自有数据集训练
+
+上传任意行业的表格数据（CSV、CSV.GZ 或 Parquet；原始文件 ≤256 MiB、≤255 列；同时进行中的上传最多 3 个），冻结为快照后，在 `cpu-rootless-v2` 规格上运行官方 LightGBM / 神经网络模板或你自己的脚本。说明、配额与数据条款见 <https://datapanel.dev/developers.html#own-data>。
+
+```python
+import os
+from datapanel_agent import DataPanel
+
+with DataPanel(os.environ["DATAPANEL_API_KEY"], allow_writes=True) as client:
+    dataset = client.upload_dataset("sensors.csv")       # 1 MiB 分块，逐块 SHA-256
+    detail = client.wait_dataset_ready(dataset["dataset_id"])  # 列类型、统计、样例行
+    snapshot = client.dataset_snapshot(dataset["dataset_id"])  # 得到 dataset_snapshot_id
+```
+
+```bash
+datapanel-datasets upload sensors.csv --wait
+datapanel-datasets list
+datapanel-datasets show <dataset_id>
+datapanel-datasets snapshot <dataset_id>
+datapanel-datasets delete <dataset_id> --yes
+python examples/datasets/train_own_data.py --demo --template lgbm   # 上传 -> 训练 -> 取结果
+```
+
+上传中断后用同一个 `--idempotency-key` 重跑即可续传。作业从 `$DP_INPUT_DIR/data/part-0000.parquet` 读数据（`__dp_row` 为原始行号），必须向 stdout 打印唯一一个 JSON 对象。详见 [数据集示例](examples/datasets/README.md) 与 [客户端模块](src/datapanel_agent/datasets.py)。
+
 ## 工程设计
 
 | 设计 | 为什么这样做 |

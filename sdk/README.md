@@ -126,6 +126,31 @@ datapanel-demo data-access --mode live
 
 Read [the live guide](docs/live-guide.md) before stateful operations. Live mode never runs `all`: each operation requires its own inputs. `--allow-writes` enables the requested scenario; it does not grant permission for unrelated purchases, job launches or cancellation. The adapter provides no billing checkout or admin tools.
 
+## Train on your own dataset
+
+Upload any table (CSV, CSV.GZ or Parquet; up to 256 MiB raw and 255 columns; 3 uploads in progress at a time), then train the official LightGBM or MLP template, or your own script, on the `cpu-rootless-v2` profile. Guide, quotas and data terms: <https://datapanel.dev/developers.html#own-data>.
+
+```python
+import os
+from datapanel_agent import DataPanel
+
+with DataPanel(os.environ["DATAPANEL_API_KEY"], allow_writes=True) as client:
+    dataset = client.upload_dataset("sensors.csv")       # 1 MiB parts, per-part SHA-256
+    detail = client.wait_dataset_ready(dataset["dataset_id"])  # schema, statistics, samples
+    snapshot = client.dataset_snapshot(dataset["dataset_id"])  # -> dataset_snapshot_id
+```
+
+```bash
+datapanel-datasets upload sensors.csv --wait
+datapanel-datasets list
+datapanel-datasets show <dataset_id>
+datapanel-datasets snapshot <dataset_id>
+datapanel-datasets delete <dataset_id> --yes
+python examples/datasets/train_own_data.py --demo --template lgbm   # upload -> train -> result
+```
+
+Re-running an upload with the same `--idempotency-key` resumes it. Jobs read `$DP_INPUT_DIR/data/part-0000.parquet` (`__dp_row` is the original row number) and must print exactly one JSON object. See [the dataset examples](examples/datasets/README.md) and [the client module](src/datapanel_agent/datasets.py).
+
 ## Architecture
 
 ```mermaid

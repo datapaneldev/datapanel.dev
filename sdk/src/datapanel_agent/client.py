@@ -108,7 +108,21 @@ class DataPanel:
     def __exit__(self, *_):
         self.close()
 
-    def request(self, method, path, body=None, *, params=None, idempotency_key=None):
+    def request(
+        self,
+        method,
+        path,
+        body=None,
+        *,
+        params=None,
+        idempotency_key=None,
+        content=None,
+        replay_safe=False,
+    ):
+        """Send one API call. ``content`` sends raw bytes instead of JSON; ``replay_safe``
+        marks a write the service treats as idempotent (e.g. re-sending an upload part)."""
+        if body is not None and content is not None:
+            raise ValueError("Send either a JSON body or raw content, not both")
         if path == "/v1/downloads" or path.startswith("/v1/downloads/"):
             raise APIError(
                 410, "Market-data exports retired; use compute snapshots and private results"
@@ -126,11 +140,18 @@ class DataPanel:
             if not re.fullmatch(r"[A-Za-z0-9_-]{8,100}", idempotency_key):
                 raise ValueError("Idempotency key must be 8..100 safe characters")
             headers["Idempotency-Key"] = idempotency_key
-        can_retry = method == "GET" or bool(idempotency_key)
+        if content is not None:
+            headers["Content-Type"] = "application/octet-stream"
+        can_retry = method == "GET" or bool(idempotency_key) or replay_safe
         for attempt in range(self.attempts):
             try:
                 response = self.http.request(
-                    method, self.base + path, json=body, params=params, headers=headers
+                    method,
+                    self.base + path,
+                    json=body,
+                    content=content,
+                    params=params,
+                    headers=headers,
                 )
             except httpx.TransportError:
                 if can_retry and attempt + 1 < self.attempts:
@@ -379,6 +400,37 @@ class DataPanel:
             if poll + 1 < max_polls:
                 self.sleep(interval)
         raise TimeoutError("Export still preparing; retry reuses the active server-side export")
+
+    # User-owned datasets; implementation and docs in datasets.py.
+    def list_datasets(self):
+        from .datasets import list_datasets
+
+        return list_datasets(self)
+
+    def dataset(self, dataset_id):
+        from .datasets import get_dataset
+
+        return get_dataset(self, dataset_id)
+
+    def upload_dataset(self, path, name=None, **options):
+        from .datasets import upload_dataset
+
+        return upload_dataset(self, path, name, **options)
+
+    def wait_dataset_ready(self, dataset_id, **options):
+        from .datasets import wait_ready
+
+        return wait_ready(self, dataset_id, **options)
+
+    def delete_dataset(self, dataset_id):
+        from .datasets import delete_dataset
+
+        return delete_dataset(self, dataset_id)
+
+    def dataset_snapshot(self, dataset_id):
+        from .datasets import create_snapshot
+
+        return create_snapshot(self, dataset_id)
 
 
 def file_sha256(path):
