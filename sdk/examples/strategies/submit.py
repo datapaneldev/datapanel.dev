@@ -27,6 +27,8 @@ def main():
     parser.add_argument("strategy", choices=STRATEGIES)
     parser.add_argument("--symbols")
     parser.add_argument("--market", default="binance_usdt_swap")
+    parser.add_argument("--data-type", default="bar_1m", help="Parquet dataset name from the catalog")
+    parser.add_argument("--profile", default="cpu-rootless-v2")
     parser.add_argument("--start", default="2024-02-01T00:00:00Z")
     parser.add_argument("--end", default="2024-05-01T00:00:00Z")
     parser.add_argument(
@@ -62,7 +64,7 @@ def main():
             "/v1/compute/data-selections/multi",
             json={
                 "market": args.market,
-                "data_type": "bar_1m_raw",
+                "data_type": args.data_type,
                 "symbols": symbols,
                 "start": args.start,
                 "end": args.end,
@@ -75,7 +77,7 @@ def main():
             json={
                 "workspace_id": "default",
                 "kind": "backtest",
-                "profile": "cpu-rootless-v1",
+                "profile": args.profile,
                 "max_wall_seconds": args.wall_seconds,
                 **ids,
             },
@@ -95,7 +97,7 @@ def main():
             json={
                 "workspace_id": "default",
                 "quote_id": quote.get("id") or quote["quote_id"],
-                "resource_profile": "cpu-rootless-v1",
+                "resource_profile": args.profile,
                 "kind": "backtest",
                 "wall_seconds": args.wall_seconds,
                 **ids,
