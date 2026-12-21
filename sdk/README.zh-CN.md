@@ -108,7 +108,7 @@ datapanel-datasets delete <dataset_id> --yes
 python examples/datasets/train_own_data.py --demo --template lgbm   # 上传 -> 训练 -> 取结果
 ```
 
-上传中断后用同一个 `--idempotency-key` 重跑即可续传。作业从 `$DP_INPUT_DIR/data/part-0000.parquet` 读数据（`__dp_row` 为原始行号），必须向 stdout 打印唯一一个 JSON 对象。详见 [数据集示例](examples/datasets/README.md) 与 [客户端模块](src/datapanel_agent/datasets.py)。
+上传中断后用同一个 `--idempotency-key` 重跑即可续传。作业从 `$DP_INPUT_DIR/data/part-0000.parquet` 读数据（`__dp_row` 为原始行号），必须向 stdout 打印唯一一个 JSON 对象。九个现成的深度学习示例（图像、心电、用电量、文本、材料、流体）一条命令跑通：[examples/kaggle](examples/kaggle/README.md)。详见 [数据集示例](examples/datasets/README.md) 与 [客户端模块](src/datapanel_agent/datasets.py)。
 
 ## 工程设计
 

@@ -401,6 +401,23 @@ class DataPanel:
                 self.sleep(interval)
         raise TimeoutError("Export still preparing; retry reuses the active server-side export")
 
+    def download_model(self, job_id, target, *, max_polls=240, interval=5):
+        """Save the optional model file (``$DP_OUTPUT_DIR/model.bin``, up to 200 MiB) of a job.
+
+        The file is moved to private storage after the job ends; this waits for that, then
+        downloads and verifies it. Returns the ``model`` view of the job.
+        """
+        for poll in range(max_polls):
+            model = self.job_status(job_id).get("model") or {"status": "none"}
+            if model["status"] == "ready":
+                self.export_private(model["artifact_id"], target)
+                return model
+            if model["status"] in {"none", "failed", "expired"}:
+                raise RuntimeError("Model file unavailable: " + model["status"])
+            if poll + 1 < max_polls:
+                self.sleep(interval)
+        raise TimeoutError("Model file is still being stored; try again later")
+
     # User-owned datasets; implementation and docs in datasets.py.
     def list_datasets(self):
         from .datasets import list_datasets

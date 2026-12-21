@@ -149,7 +149,7 @@ datapanel-datasets delete <dataset_id> --yes
 python examples/datasets/train_own_data.py --demo --template lgbm   # upload -> train -> result
 ```
 
-Re-running an upload with the same `--idempotency-key` resumes it. Jobs read `$DP_INPUT_DIR/data/part-0000.parquet` (`__dp_row` is the original row number) and must print exactly one JSON object. See [the dataset examples](examples/datasets/README.md) and [the client module](src/datapanel_agent/datasets.py).
+Re-running an upload with the same `--idempotency-key` resumes it. Jobs read `$DP_INPUT_DIR/data/part-0000.parquet` (`__dp_row` is the original row number) and must print exactly one JSON object. Nine ready-made deep-learning demos (images, heartbeats, power load, text, materials, fluid flow) run with one command: [examples/kaggle](examples/kaggle/README.md). See [the dataset examples](examples/datasets/README.md) and [the client module](src/datapanel_agent/datasets.py).
 
 ## Architecture
 
