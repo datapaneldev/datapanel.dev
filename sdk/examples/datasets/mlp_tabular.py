@@ -14,7 +14,7 @@ CONFIG = {
 import numpy as np, pyarrow.parquet as pq, torch
 
 def main():
-    t0 = time.time(); c = CONFIG; torch.manual_seed(c["seed"]); torch.set_num_threads(1)
+    t0 = time.time(); c = CONFIG; torch.manual_seed(c["seed"]); torch.set_num_threads(2)
     df = pq.read_table(os.path.join(os.environ.get("DP_INPUT_DIR", "/input"), "data", "part-0000.parquet")).to_pandas()
     df = df[df[c["target"]].notna()]
     skip = {c["target"], "__dp_row", *c["exclude"]}
@@ -63,12 +63,14 @@ def main():
            "weights": {k: t.numpy().round(6).tolist() for k, t in net.state_dict().items()},
            "seconds": round(time.time() - t0, 1)}
     res = json.loads(json.dumps(res, default=float))
+    torch.save({"state_dict": net.state_dict(), "features": feats, "mean": mu, "std": sd},
+               os.path.join(os.environ.get("DP_OUTPUT_DIR", "."), "model.bin"))  # model file, up to 200 MiB
     out = os.environ.get("DP_OUTPUT_DIR")
     if out:
         with open(os.path.join(out, "result.json"), "w") as f: json.dump(res, f)
     text = json.dumps(res)
     if len(text) > 1_900_000:  # stdout is the result channel (max 2 MiB)
-        res["weights"] = None; res["weights_note"] = "Weights too large for the 2 MiB result; use smaller hidden layers."; text = json.dumps(res)
+        res["weights"] = None; res["weights_note"] = "Weights too large for result.json; use the model file (model.bin)."; text = json.dumps(res)
     print(text)
 
 main()

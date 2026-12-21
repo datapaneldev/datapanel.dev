@@ -65,7 +65,9 @@ def main():
     if c["save_model"]:
         txt = m.model_to_string(num_iteration=m.best_iteration)
         res["model_text"] = txt if len(txt) < 1_800_000 else None
-        res["model_note"] = None if res["model_text"] else "Model too large for result.json; reduce rounds or num_leaves."
+        res["model_note"] = "The model file of this job (model.bin) holds the full model: lgb.Booster(model_file=...)."
+        with open(os.path.join(os.environ.get("DP_OUTPUT_DIR", "."), "model.bin"), "w") as f:  # up to 200 MiB
+            f.write(txt)
     res = json.loads(json.dumps(res, default=float))
     out = os.environ.get("DP_OUTPUT_DIR")
     if out:
@@ -73,7 +75,7 @@ def main():
             json.dump(res, f)
     text = json.dumps(res)
     if len(text) > 1_900_000:  # stdout is the result channel (max 2 MiB)
-        res["model_text"] = None; res["model_note"] = "Model too large for the 2 MiB result; reduce rounds or num_leaves."; text = json.dumps(res)
+        res["model_text"] = None; text = json.dumps(res)
     print(text)
 
 main()

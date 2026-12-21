@@ -1,0 +1,50 @@
+{
+  "base_url": "https://datapanel.dev/demo-data/",
+  "demos": {
+    "fashion": {
+      "title": "Clothing photos, 10 classes (CNN)",
+      "license": "MIT",
+      "sha256": "e08fcf41995952d11b2e96650357e44f655ff7697ee91fb7ae0fc0d47cc84095"
+    },
+    "blood": {
+      "title": "Blood cell types, 8 classes (colour CNN)",
+      "license": "CC BY 4.0",
+      "sha256": "139eb14d2541c65d106dd3eecf978b9e8f7eeb40f82df9396d4f14cd4572b29c"
+    },
+    "nuclei": {
+      "title": "Find cell nuclei in microscope images (U-Net)",
+      "license": "CC0 1.0",
+      "sha256": "971d9daa61ea59e8205bac160e252cd19c66ef1da01ee0f23aacb0a18f78a473"
+    },
+    "ecg": {
+      "title": "Heartbeat classes on unseen patients (1-D CNN)",
+      "license": "ODC-BY 1.0",
+      "sha256": "7e024df4f1719f2d256231c7967a16edc8b4ac5a2b32e81d77d846adfde279e9"
+    },
+    "power": {
+      "title": "Household electricity, next 24 hours (GRU)",
+      "license": "CC BY 4.0",
+      "sha256": "0c15523a384460f31793091f0680392929b60f111a8eb27d99bfac9770818214"
+    },
+    "sms": {
+      "title": "Spam messages (embedding + 1-D CNN)",
+      "license": "CC BY 4.0",
+      "sha256": "6ddf104fa42202a2f6b80df5a8a95d2c8a1dc068379bdc7df7ff338b43f1ffba"
+    },
+    "bank": {
+      "title": "Will a customer subscribe? (category embeddings + MLP)",
+      "license": "CC BY 4.0",
+      "sha256": "2d4c08951b13d300b4573ad91522c11408e06c3323a004dcd1127c24ba0e32d7"
+    },
+    "superconductor": {
+      "title": "Critical temperature of superconductors (MLP)",
+      "license": "CC BY 4.0",
+      "sha256": "2deff9446f781c87cc204075759981910eb3a6646439f59affff649aabb7b25e"
+    },
+    "fluid": {
+      "title": "Lid-driven cavity flow (Fourier neural operator)",
+      "license": "CC0 1.0",
+      "sha256": "11ae3b5c243eb3f19d663ffd055e3f28a2f9737e656057c7538f30b8ba7f98d4"
+    }
+  }
+}
