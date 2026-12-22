@@ -17,7 +17,7 @@ Source of truth for consumers: [DataPanel developer documentation](https://datap
 |---|---|---|
 | `GET /v1/plans` | Public | Python client |
 | `GET /v1/me` | User key | Account |
-| `GET /v1/catalog` | market, data_type, symbol, limit 1..500, offset | Discovery/audit/plan |
+| `GET /v1/catalog` | market, data_type, symbol (case/separator-insensitive: DOTUSDT = dot_usdt = dot-usdt-swap), limit 1..500, offset | Discovery/audit/plan |
 | `GET /v1/calendar` | market, start, end (inclusive YYYY-MM-DD), trading_days_only; every account incl. free tier | [Trading calendars](markets-and-calendar.md) |
 | `GET /v1/compute/profiles` | User key | Capability discovery |
 | `GET /v1/compute/usage` | User key with access | Weekly usage percentage |
