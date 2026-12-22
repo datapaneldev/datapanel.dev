@@ -19,7 +19,7 @@
 | `us_stock` | `bar_1m` | 美股 1 分钟线 |
 | 以上全部市场 | `trading_calendar` | 交易日历，symbol 固定为 `calendar`，排到 2027 年底 |
 
-行情数据只能在计算任务里使用（见[冻结数据选择](07_snapshot.md)）。交易日历另外提供只读接口，**免费账户也能用**。
+品种名写法不限大小写和分隔符，规则见[发现可用数据](02_catalog.md#输入与前提)。行情数据只能在计算任务里使用（见[冻结数据选择](07_snapshot.md)）。交易日历另外提供只读接口，**免费账户也能用**。
 
 ### `l1_snapshot` 字段
 
@@ -92,7 +92,7 @@ Coverage is defined by the live catalog (`GET /v1/catalog?market=<market>`). The
 | `us_stock` | `bar_1m` | US stock 1-minute bars |
 | all markets above | `trading_calendar` | Trading calendar, symbol `calendar`, through the end of 2027 |
 
-Market data is used inside compute jobs (see [snapshots](07_snapshot.md)). Trading calendars also have a read-only endpoint that **every account, including the free tier,** can call.
+Symbols are case- and separator-insensitive (see [catalog](02_catalog.md)). Market data is used inside compute jobs (see [snapshots](07_snapshot.md)). Trading calendars also have a read-only endpoint that **every account, including the free tier,** can call.
 
 ### `l1_snapshot` columns
 
