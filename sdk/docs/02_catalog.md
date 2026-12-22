@@ -22,7 +22,11 @@ python examples/02_catalog.py
 
 品种写法不限：`symbol` 不区分大小写，也忽略 `_` `-` `/` 和空格，`DOTUSDT`、`DOT_USDT`、`DOT-USDT`、`DOT/USDT`、`dot-usdt-swap` 查到的是同一个交易对，返回结果保留各市场自己的写法（例如 `binance_usdm_perp` 是 `dotusdt`，`okx_usdt_swap` 是 `dot-usdt-swap`，其余多为 `dot_usdt`）。计价币和倍数前缀仍然算数：`DOTUSDC` 与 `DOTUSDT`、`1000PEPEUSDT` 与 `PEPEUSDT` 是不同品种；只写币名（`DOT`）不会自动补全。A 股可写 `600000`、`600000.SH` 或 `SH600000`。冻结数据（data-selections）同样适用；一个写法对应多个品种时返回 422 并列出候选，按其中一个原样重提即可。
 
+> 2026-12-23 起 `okx_spot` 的品种名改为 OKX 原生写法 `dot-usdt`（原为 `dot-_usdt`）。旧写法 `dot-_usdt` 以及 `DOTUSDT`、`DOT/USDT`、`dot_usdt` 等各种写法都继续可用；已冻结的数据不受影响，新冻结数据里的品种名是新写法。
+
 Symbol spelling is flexible: case, `_`, `-`, `/` and spaces are ignored, so `DOTUSDT`, `DOT_USDT`, `DOT-USDT`, `DOT/USDT` and `dot-usdt-swap` find the same pair in every market, and results keep each market's own spelling. The quote currency and multiplier prefixes still count (`DOTUSDC` ≠ `DOTUSDT`, `1000PEPEUSDT` ≠ `PEPEUSDT`); a bare coin name is not expanded. Data selections follow the same rule; an ambiguous spelling returns 422 with the candidates.
+
+> Since 2026-12-23 `okx_spot` symbols use OKX's own spelling `dot-usdt` (previously `dot-_usdt`). The old spelling and every other form (`DOTUSDT`, `DOT/USDT`, `dot_usdt`, ...) keep working; existing snapshots are unaffected, new snapshots carry the new names.
 
 ## 预期交付
 
