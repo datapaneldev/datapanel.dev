@@ -5,6 +5,7 @@
 - [模型训练教程](../sdk/docs/training.zh-CN.md)
 - [在哪里编写特征](../sdk/docs/custom-features.zh-CN.md)
 - [行情字段](../sdk/docs/market-fields.md)
+- [国内期货 / A 股 / 美股与交易日历 · Traditional markets and trading calendars](../sdk/docs/markets-and-calendar.md)
 - [常用提示词](../sdk/docs/prompts.md)
 - [场景与示例](../sdk/docs/scenario-index.md)
 - [任务生命周期](../sdk/docs/10_job_lifecycle.md)

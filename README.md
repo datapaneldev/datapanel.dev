@@ -18,6 +18,10 @@ Datapanel 将授权历史行情与量化计算环境结合，减少单独租用�
 
 平台历史行情用于计算环境内的授权研究，**不提供原始历史行情文件下载服务**。用户自己的代码和结果，通过鉴权后的资产接口取回。API key 只保存在调用端的安全配置或环境变量中，不要放入代码、聊天、错误报告或 Git 仓库。
 
+## 数据覆盖与交易日历
+
+除加密市场外，平台已上架**国内期货**（六家交易所 1 分钟线与 L1 一档快照）、**A 股**（沪深北 1 分钟线，不复权）和**美股**（1 分钟线），并提供这些市场的**交易日历**（交易日、节假日、日盘/夜盘时段、美股半日市，排到 2027 年底）。交易日历可用只读接口 `GET /v1/calendar` 直接查询，免费账户也能用。详见 [传统市场数据与交易日历](sdk/docs/markets-and-calendar.md)。
+
 ## 官方团队实盘案例
 
 DataPanel 官方团队用平台完成全流程研发的三类加密量化策略，已在实盘运行：**做市策略**（Bitget USDT 永续）、**币安多品种合约截面 NN 对冲策略**、**跨交易所价差套利策略**。实盘收益曲线与说明见 [官方团队实盘案例](docs/cases/live-pnl/README.md)。过往表现不代表未来收益，不构成投资建议。
@@ -54,6 +58,8 @@ Datapanel connects authorized market data with CPU/GPU compute for quantitative 
 Start with the live documentation and examples, inspect your actual datasets and account resources, review code and a resource quote, then approve the budget before submitting a task. Retrieve your own results and compare models using appropriate chronological validation, execution assumptions and costs. Available resources and dataset coverage are determined by the live catalog and account APIs.
 
 Raw historical market-data downloads are not offered. Keep credentials out of prompts, source code and feedback reports. The workbench's bottom-right **Report a problem** button lets signed-in users submit feedback.
+
+**Markets and trading calendars.** Besides crypto, the platform lists China futures (1-minute bars and level-1 snapshots for six exchanges), China A-shares (unadjusted 1-minute bars) and US stocks (1-minute bars), plus trading calendars for these markets (trading days, holidays, day/night sessions, US half days, through 2027). Every account, including the free tier, can query calendars with `GET /v1/calendar`. See [Traditional markets and trading calendars](sdk/docs/markets-and-calendar.md).
 
 **Live results.** The DataPanel team runs three kinds of crypto strategies developed end to end on the platform — market making, a Binance cross-sectional neural-network hedge and cross-exchange spread arbitrage. See the [live trading records](docs/cases/live-pnl/README.md). Past performance does not indicate future results.
 

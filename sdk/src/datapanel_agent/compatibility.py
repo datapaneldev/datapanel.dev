@@ -11,6 +11,7 @@ ROUTES = {
     "/v1/plans": ("get",),
     "/v1/me": ("get",),
     "/v1/catalog": ("get",),
+    "/v1/calendar": ("get",),
     "/v1/compute/profiles": ("get",),
     "/v1/compute/usage": ("get",),
     "/v1/compute/sources": ("post",),

@@ -220,6 +220,19 @@ class DataPanel:
             "GET", "/v1/catalog", params={"limit": limit, "offset": offset, **filters}
         )
 
+    def calendar(self, market, *, start=None, end=None, trading_days_only=False):
+        """Trading calendar of one market; ``start``/``end`` are inclusive YYYY-MM-DD dates.
+        Every account, including the free tier, may call it."""
+        params = {"market": market}
+        for name, value in (("start", start), ("end", end)):
+            if value is not None:
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(value)):
+                    raise ValueError(f"{name} must be YYYY-MM-DD")
+                params[name] = str(value)
+        if trading_days_only:
+            params["trading_days_only"] = "true"
+        return self.request("GET", "/v1/calendar", params=params)
+
     def catalog_pages(self, *, max_pages=10, page_size=100, **filters):
         items = []
         for page in range(max_pages):

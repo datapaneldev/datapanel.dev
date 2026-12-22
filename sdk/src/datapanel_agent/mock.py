@@ -74,6 +74,14 @@ class MockAPI:
                 ),
                 access_tier="paid",
             )
+        if path == "/v1/calendar":
+            days = [
+                dict(trading_day=20261201 + i, is_trading_day=i not in (4, 5), market=request.url.params["market"])
+                for i in range(7)
+            ]
+            if request.url.params.get("trading_days_only") == "true":
+                days = [d for d in days if d["is_trading_day"]]
+            return self.response(market=request.url.params["market"], count=len(days), items=days)
         if path == "/v1/catalog":
             rows = catalog_rows()
             for key in ("market", "data_type", "symbol"):
