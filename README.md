@@ -24,6 +24,7 @@ DataPanel 官方团队用平台完成全流程研发的三类加密量化策略�
 
 ## 隐私与数据保留
 
+- **核心逻辑留在本地**：建议以个人电脑 + 本地大模型为研发主线，核心代码和逻辑只存本地；需要算力时让本地大模型去敏、混淆后拆成多个独立实验，用 DataPanel SDK 提交运行并取回结果。平台不需要、也不建议你上传核心逻辑。
 - **上传前先去敏**：用你自己的大模型（Claude、Codex、ChatGPT 等）处理准备上传的代码或研究想法时，内容会发给你的大模型服务商。建议先删掉 API key、账户、密码、内部主机名和路径、私有参数和个人身份信息，再交给大模型。
 - **账户隔离**：DataPanel 为每个账户提供隔离的工作环境。你的代码、文件、数据集、结果和模型只能用你账户的 API key 读取；代码加密保存，作业在断网沙箱中运行；不会提供给其他用户或第三方，也不会用于训练平台自己的模型。
 - **闲置 7 天自动删除**（2026-12-29 起）：上传的代码、研究文件和数据集连续 7 天未使用即自动删除，计算结果和模型文件在作业结束 7 天后删除；删除后无法恢复，需要保留请及时下载。
@@ -84,7 +85,7 @@ Raw historical market-data downloads are not offered. Keep credentials out of pr
 
 **Live results.** The DataPanel team runs three kinds of crypto strategies developed end to end on the platform — market making, a Binance cross-sectional neural-network hedge and cross-exchange spread arbitrage. See the [live trading records](docs/cases/live-pnl/README.md). Past performance does not indicate future results.
 
-**Privacy.** Before your own AI assistant reads or writes code or ideas you plan to upload, remove keys, account details, internal host names and paths, private parameters and personal data: that text is sent to your AI provider. Each DataPanel account has an isolated working environment; your code, files, datasets, results and models are readable only with your own API keys and are not shared with other users or third parties. Uploaded code, research files and datasets are deleted automatically after 7 days without use, and results and model files 7 days after the job ends (from 2026-12-29). Download what you want to keep. See [Privacy, de-identification and data retention](docs/privacy.md).
+**Privacy.** We recommend keeping your core logic on your own computer with a local language model: de-identify and obfuscate code there, split the work into independent experiments, and run only those through the DataPanel SDK. The platform does not need, and does not recommend, uploading your core logic. Before your own AI assistant reads or writes code or ideas you plan to upload, remove keys, account details, internal host names and paths, private parameters and personal data: that text is sent to your AI provider. Each DataPanel account has an isolated working environment; your code, files, datasets, results and models are readable only with your own API keys and are not shared with other users or third parties. Uploaded code, research files and datasets are deleted automatically after 7 days without use, and results and model files 7 days after the job ends (from 2026-12-29). Download what you want to keep. See [Privacy, de-identification and data retention](docs/privacy.md).
 
 **Backtest with positions only.** To keep your strategy logic private, compute target positions locally and upload only the signal values in the [prediction-file format](docs/guide.en.md#prediction-file-format) (`symbol,timestamp_ms,available_at_ms,prediction`, where `prediction` is the target position fraction from −1 to 1). DataPanel sees what position you want at each time, not how it was computed. Check `GET /v1/backtests/capabilities` for availability and limits, upload with `POST /v1/backtests/signals`, then quote and submit via `/v1/backtests/quotes` and `/v1/backtests/jobs`, and compare the results with your own backtest.
 

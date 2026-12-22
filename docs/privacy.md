@@ -4,6 +4,15 @@
 
 ## 简体中文
 
+### 推荐的研发方式：核心逻辑留在本地
+
+为保护你的知识产权，我们建议这样分工：
+
+- **研发主线放在你自己的电脑上**，搭配本地运行的大模型。核心代码、因子与策略逻辑、参数和研究笔记只保存在本地。
+- 需要算力时，先让本地大模型**去敏、混淆**，再把任务**拆成多个互相独立的实验**，每个实验只带完成这一步所需的最少代码和数据，看不出完整策略。
+- 通过 DataPanel SDK 把这些实验提交到平台的数据与算力上运行，拿回结果后在本地拼回、分析和决策。
+- **DataPanel 不需要、也不建议你把核心逻辑上传到平台。** 平台只需要能运行的实验代码，不需要你的完整研究。
+
 ### 上传前先去敏
 
 你用自己的大模型（Claude、Codex、ChatGPT 等）读取、生成或修改准备上传到 DataPanel 的代码、研究想法或数据说明时，这些内容会发送给你所用的大模型服务商。**建议在交给自己的大模型之前先做去敏处理**：
@@ -37,6 +46,15 @@ DataPanel 网页上的 AI 助手也由外部大模型支持：你在对话里写
 - 账单、额度和作业状态等记录（不含代码和数据内容）为结算和审计保留。平台的加密备份按备份周期轮换，其中的副本在约一个月内随轮换消失。
 
 ## English
+
+### Recommended workflow: keep your core logic local
+
+To protect your intellectual property, we recommend this split:
+
+- **Run your main research on your own computer**, with a locally hosted language model. Keep core code, factor and strategy logic, parameters and research notes only on your machine.
+- When you need compute, have your local model **de-identify and obfuscate** the code first, then **split the work into several independent experiments**. Each experiment carries only the minimum code and data needed for that step, so no single one reveals the full strategy.
+- Submit those experiments through the DataPanel SDK to run on the platform's data and compute, then bring the results back and combine, analyse and decide locally.
+- **DataPanel does not need, and does not recommend, that you upload your core logic.** The platform needs only runnable experiment code, not your whole research.
 
 ### De-identify before you upload
 
