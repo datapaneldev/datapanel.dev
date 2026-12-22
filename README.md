@@ -26,6 +26,34 @@ Datapanel 将授权历史行情与量化计算环境结合，减少单独租用�
 
 详见 [隐私、去敏与数据保留](docs/privacy.md)。
 
+## 回测建议：只上传仓位信号，策略逻辑留在本地
+
+如果你不希望把策略代码或模型交给任何外部平台，可以**在本地生成仓位信号，只把信号数值上传到 DataPanel 回测**。平台只看到“某个时间、某个品种、目标仓位是多少”，看不到信号是怎么算出来的，策略逻辑不会外泄。
+
+1. 在本地用你自己的代码算出每个时间点的目标仓位。
+2. 按[标准预测文件](docs/guide.zh-CN.md#标准预测文件)格式整理成 CSV，每行一个时间点：
+
+   ```
+   symbol,timestamp_ms,available_at_ms,prediction
+   BTCUSDT,1767225600000,1767225600000,0.25
+   BTCUSDT,1767225660000,1767225660000,0.00
+   BTCUSDT,1767225720000,1767225720000,-0.50
+   ```
+
+   - `prediction` 是目标仓位比例（target_fraction），范围 −1 到 1：`0.25` 表示做多 25%，`-0.50` 表示做空 50%，`0` 表示空仓。
+   - `timestamp_ms`、`available_at_ms` 都是 UTC 毫秒。`available_at_ms` 是信号实际可用的时间，回测只在这个时间之后按它成交，防止用到未来数据。
+3. 先用 `GET /v1/backtests/capabilities` 查你的账户是否已开通信号回测及当前限制（如单品种、信号行数上限），再用 `POST /v1/backtests/signals` 上传信号，经 `/v1/backtests/quotes` 报价确认后用 `/v1/backtests/jobs` 提交。可选 Python 简易引擎或 C++ 回放引擎，按盘口买一卖一和成交延迟撮合。
+4. 取回净值、成交、换手和回撤等结果，与你本地的回测对比。
+
+**建议：**
+
+- 上传前检查文件里没有策略名、参数、账户名或内部路径，文件名也用中性名称。
+- 只上传要回测的品种和时间段，不必上传全部历史信号。
+- 同一份信号可以换不同费率、滑点、成交延迟反复回测，比较成本敏感性。
+- 留意当前限制：不含资金费、交易所最小下单单位和盘口深度模拟，以 `capabilities` 返回为准。
+
+上传的信号文件同样适用[闲置 7 天自动删除](docs/privacy.md)规则。回测结果不代表实盘收益。
+
 ## 文档 / Documentation
 
 | Language | User guide |
@@ -51,6 +79,8 @@ Start with the live documentation and examples, inspect your actual datasets and
 Raw historical market-data downloads are not offered. Keep credentials out of prompts, source code and feedback reports. The workbench's bottom-right **Report a problem** button lets signed-in users submit feedback.
 
 **Privacy.** Before your own AI assistant reads or writes code or ideas you plan to upload, remove keys, account details, internal host names and paths, private parameters and personal data: that text is sent to your AI provider. Each DataPanel account has an isolated working environment; your code, files, datasets, results and models are readable only with your own API keys and are not shared with other users or third parties. Uploaded code, research files and datasets are deleted automatically after 7 days without use, and results and model files 7 days after the job ends (from 2026-12-29). Download what you want to keep. See [Privacy, de-identification and data retention](docs/privacy.md).
+
+**Backtest with positions only.** To keep your strategy logic private, compute target positions locally and upload only the signal values in the [prediction-file format](docs/guide.en.md#prediction-file-format) (`symbol,timestamp_ms,available_at_ms,prediction`, where `prediction` is the target position fraction from −1 to 1). DataPanel sees what position you want at each time, not how it was computed. Check `GET /v1/backtests/capabilities` for availability and limits, upload with `POST /v1/backtests/signals`, then quote and submit via `/v1/backtests/quotes` and `/v1/backtests/jobs`, and compare the results with your own backtest.
 
 ## 完整教程与 AI 接入
 
