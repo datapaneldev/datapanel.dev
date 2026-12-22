@@ -18,6 +18,10 @@ Datapanel 将授权历史行情与量化计算环境结合，减少单独租用�
 
 平台历史行情用于计算环境内的授权研究，**不提供原始历史行情文件下载服务**。用户自己的代码和结果，通过鉴权后的资产接口取回。API key 只保存在调用端的安全配置或环境变量中，不要放入代码、聊天、错误报告或 Git 仓库。
 
+## 官方团队实盘案例
+
+DataPanel 官方团队用平台完成全流程研发的三类加密量化策略，已在实盘运行：**做市策略**（Bitget USDT 永续）、**币安多品种合约截面 NN 对冲策略**、**跨交易所价差套利策略**。实盘收益曲线与说明见 [官方团队实盘案例](docs/cases/live-pnl/README.md)。过往表现不代表未来收益，不构成投资建议。
+
 ## 隐私与数据保留
 
 - **上传前先去敏**：用你自己的大模型（Claude、Codex、ChatGPT 等）处理准备上传的代码或研究想法时，内容会发给你的大模型服务商。建议先删掉 API key、账户、密码、内部主机名和路径、私有参数和个人身份信息，再交给大模型。
@@ -77,6 +81,8 @@ Datapanel connects authorized market data with CPU/GPU compute for quantitative 
 Start with the live documentation and examples, inspect your actual datasets and account resources, review code and a resource quote, then approve the budget before submitting a task. Retrieve your own results and compare models using appropriate chronological validation, execution assumptions and costs. Available resources and dataset coverage are determined by the live catalog and account APIs.
 
 Raw historical market-data downloads are not offered. Keep credentials out of prompts, source code and feedback reports. The workbench's bottom-right **Report a problem** button lets signed-in users submit feedback.
+
+**Live results.** The DataPanel team runs three kinds of crypto strategies developed end to end on the platform — market making, a Binance cross-sectional neural-network hedge and cross-exchange spread arbitrage. See the [live trading records](docs/cases/live-pnl/README.md). Past performance does not indicate future results.
 
 **Privacy.** Before your own AI assistant reads or writes code or ideas you plan to upload, remove keys, account details, internal host names and paths, private parameters and personal data: that text is sent to your AI provider. Each DataPanel account has an isolated working environment; your code, files, datasets, results and models are readable only with your own API keys and are not shared with other users or third parties. Uploaded code, research files and datasets are deleted automatically after 7 days without use, and results and model files 7 days after the job ends (from 2026-12-29). Download what you want to keep. See [Privacy, de-identification and data retention](docs/privacy.md).
 
