@@ -18,6 +18,14 @@ Datapanel 将授权历史行情与量化计算环境结合，减少单独租用�
 
 平台历史行情用于计算环境内的授权研究，**不提供原始历史行情文件下载服务**。用户自己的代码和结果，通过鉴权后的资产接口取回。API key 只保存在调用端的安全配置或环境变量中，不要放入代码、聊天、错误报告或 Git 仓库。
 
+## 隐私与数据保留
+
+- **上传前先去敏**：用你自己的大模型（Claude、Codex、ChatGPT 等）处理准备上传的代码或研究想法时，内容会发给你的大模型服务商。建议先删掉 API key、账户、密码、内部主机名和路径、私有参数和个人身份信息，再交给大模型。
+- **账户隔离**：DataPanel 为每个账户提供隔离的工作环境。你的代码、文件、数据集、结果和模型只能用你账户的 API key 读取；代码加密保存，作业在断网沙箱中运行；不会提供给其他用户或第三方，也不会用于训练平台自己的模型。
+- **闲置 7 天自动删除**（2026-12-29 起）：上传的代码、研究文件和数据集连续 7 天未使用即自动删除，计算结果和模型文件在作业结束 7 天后删除；删除后无法恢复，需要保留请及时下载。
+
+详见 [隐私、去敏与数据保留](docs/privacy.md)。
+
 ## 文档 / Documentation
 
 | Language | User guide |
@@ -41,6 +49,8 @@ Datapanel connects authorized market data with CPU/GPU compute for quantitative 
 Start with the live documentation and examples, inspect your actual datasets and account resources, review code and a resource quote, then approve the budget before submitting a task. Retrieve your own results and compare models using appropriate chronological validation, execution assumptions and costs. Available resources and dataset coverage are determined by the live catalog and account APIs.
 
 Raw historical market-data downloads are not offered. Keep credentials out of prompts, source code and feedback reports. The workbench's bottom-right **Report a problem** button lets signed-in users submit feedback.
+
+**Privacy.** Before your own AI assistant reads or writes code or ideas you plan to upload, remove keys, account details, internal host names and paths, private parameters and personal data: that text is sent to your AI provider. Each DataPanel account has an isolated working environment; your code, files, datasets, results and models are readable only with your own API keys and are not shared with other users or third parties. Uploaded code, research files and datasets are deleted automatically after 7 days without use, and results and model files 7 days after the job ends (from 2026-12-29). Download what you want to keep. See [Privacy, de-identification and data retention](docs/privacy.md).
 
 ## 完整教程与 AI 接入
 
