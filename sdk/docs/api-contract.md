@@ -19,6 +19,11 @@ Source of truth for consumers: [DataPanel developer documentation](https://datap
 | `GET /v1/me` | User key | Account |
 | `GET /v1/catalog` | market, data_type, symbol (case/separator-insensitive: DOTUSDT = dot_usdt = dot-usdt-swap), limit 1..500, offset | Discovery/audit/plan |
 | `GET /v1/calendar` | market, start, end (inclusive YYYY-MM-DD), trading_days_only; every account incl. free tier | [Trading calendars](markets-and-calendar.md) |
+| `POST /v1/downloads` | bar_1m selection + `Idempotency-Key`; registered accounts | [1-minute bar export](04_download.md) |
+| `GET /v1/downloads/{id}` | Owned download ID | Export status |
+| `GET /v1/downloads/{id}/links` | Owned download ID | Signed file links |
+| `GET /v1/downloads/{id}/files/{task}` | Key (trial) or signed URL | 1-minute bar bytes |
+| `POST /v1/downloads/{id}/cancel` | Owned download ID | Cancel pending export |
 | `GET /v1/compute/profiles` | User key | Capability discovery |
 | `GET /v1/compute/usage` | User key with access | Weekly usage percentage |
 | `POST /v1/compute/sources` | filename, content | Private source |
@@ -49,7 +54,7 @@ Require timezone-aware whole-second times and `start < end`, interval `[start,en
 
 ## Market-data access
 
-Historical market-data exports are retired. Catalog partitions are inputs to platform-side snapshots and compute. Only your own code and research results are eligible for private artifact export. The client rejects retired download paths before sending a request.
+Registered accounts can download 1-minute bar (bar_1m) files through `/v1/downloads` within their byte quota; other data types are compute-only for now. Catalog partitions are inputs to platform-side snapshots and compute. Your own code and research results are eligible for private artifact export.
 
 ## Fixed GPU template API
 

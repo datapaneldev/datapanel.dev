@@ -187,6 +187,51 @@ class MockAPI:
             if path.endswith("/cancel"):
                 self.job["status"] = "CANCEL_REQUESTED"
             return self.response(**self.job)
+        if path == "/v1/downloads" and method == "POST":
+            # 仅 1 分钟线开放原始文件下载，其余类型与线上一致返回 403。
+            if not str(body.get("data_type", "")).startswith("bar_1m"):
+                return self.response(403, detail="Only 1-minute bars are available for download")
+            idem = request.headers.get("Idempotency-Key", "")
+            for record in self.downloads.values():
+                if record["idem"] == idem:
+                    return self.response(**record["public"])
+            dl_id = f"demo_download_{len(self.downloads) + 1}"
+            task_id = f"demo_task_{len(self.downloads) + 1}"
+            public = {
+                "id": dl_id,
+                "status": "ready",
+                "selection": body,
+                "created_at": "2026-12-24T00:00:00+00:00",
+                "expires_at": "2026-12-25T00:00:00+00:00",
+                "quota_bytes": len(ARCHIVE),
+                "links_issued": False,
+            }
+            self.downloads[dl_id] = {"idem": idem, "task_id": task_id, "public": public}
+            return self.response(**public)
+        if path.startswith("/v1/downloads/"):
+            parts = path.split("/")
+            dl_id = parts[3]
+            if dl_id not in self.downloads:
+                return self.response(404, detail="Download not found")
+            record = self.downloads[dl_id]
+            if path.endswith("/links"):
+                task_id = record["task_id"]
+                url = f"{request.url.scheme}://{request.url.host}/v1/downloads/{dl_id}/files/{task_id}"
+                return self.response(
+                    expires_at=record["public"]["expires_at"],
+                    artifacts=[
+                        {
+                            "artifact_id": task_id,
+                            "url": url,
+                            "requires_api_key": True,
+                            "size_bytes": len(ARCHIVE),
+                            "sha256": hashlib.sha256(ARCHIVE).hexdigest(),
+                        }
+                    ],
+                )
+            if "/files/" in path:
+                return httpx.Response(200, content=ARCHIVE)
+            return self.response(**record["public"])
         return self.response(404, detail="Unknown mock route")
 
 

@@ -50,8 +50,31 @@ def incremental_plan(items, completed_ids):
 
 
 def download(client, selection, work, **kwargs):
-    """Compatibility error for the retired market-data export workflow."""
-    raise APIError(410, "Market-data exports retired; use data-access, snapshot and private-export")
+    """Download 1-minute bar (bar_1m) files for a registered account.
+
+    Submits an export, waits until it is ready, then streams and verifies each file
+    into ``work``. Only bar_1m is open for raw-file download; other data types are
+    compute-only and rejected by the service (403). Re-running with the same
+    ``idempotency_key`` resumes the same export instead of creating a new one.
+    """
+    import secrets
+
+    selection = selection_body(selection)
+    if not selection["data_type"].startswith("bar_1m"):
+        raise APIError(403, "Only 1-minute bars are available for download")
+    work = Path(work)
+    key = kwargs.get("idempotency_key") or ("dl-" + secrets.token_hex(12))
+    task = client.submit_download(selection, key)
+    task = client.wait_download(task["id"], max_polls=kwargs.get("max_polls", 60))
+    links = client.download_links(task["id"])
+    files = []
+    for artifact in links["artifacts"]:
+        target = work / (artifact["artifact_id"] + ".tar")
+        path = client.save(artifact, target)
+        files.append(
+            {"path": str(path), "sha256": artifact["sha256"], "size_bytes": artifact["size_bytes"]}
+        )
+    return {"download_id": task["id"], "status": "verified", "files": files}
 
 
 def prepare_quote(
@@ -131,7 +154,7 @@ SCENARIOS = {
     "account": "Inspect subscription, quota and remaining weekly compute usage",
     "catalog": "Discover published partitions with bounded pagination",
     "coverage": "Find gaps and overlaps before requesting data",
-    "data-access": "Inspect platform-side data access; market-data exports are retired",
+    "data-access": "Inspect platform-side data access; 1-minute bar files are downloadable",
     "incremental": "Plan missing partitions from a verified checkpoint",
     "source": "Upload a small private source module and verify its hash",
     "snapshot": "Freeze an authorized dataset selection",
@@ -148,9 +171,10 @@ def run_scenario(name, client, work, *, selection=None, job_id=None, artifact_id
     work = Path(work)
     if name == "data-access":
         return {
-            "market_data_export": "retired",
+            "market_data_export": "bar_1m_only",
             "data_location": "platform_compute",
-            "next_steps": ["catalog", "snapshot", "quote", "private-export"],
+            "downloadable_data_types": ["bar_1m*"],
+            "next_steps": ["catalog", "download", "snapshot", "quote", "private-export"],
             "profiles": client.profiles(),
         }
     if name == "account":

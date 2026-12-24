@@ -79,7 +79,7 @@ The detailed scenario guides are in Chinese; commands, code, API contracts and o
 | 01 | [Account & quota](docs/01_account.md) | Subscription and usage summary | None |
 | 02 | [Catalog discovery](docs/02_catalog.md) | Actual published partitions | None |
 | 03 | [Coverage audit](docs/03_coverage.md) | Gaps, overlaps and limits | None |
-| 04 | [Platform data access](docs/04_download.md) | Query compute access; raw market exports retired | Read only |
+| 04 | [Platform data access](docs/04_download.md) | Query compute access; 1-minute bar files downloadable | Read only |
 | 05 | [Incremental plan](docs/05_incremental.md) | Missing partitions from a checkpoint | None |
 | 06 | [Private source](docs/06_source.md) | Sealed source asset with matching hash | Creates an asset |
 | 07 | [Dataset snapshot](docs/07_snapshot.md) | Frozen selection identity | Creates a snapshot |
