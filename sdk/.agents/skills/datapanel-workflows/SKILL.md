@@ -9,7 +9,7 @@ Use the installed DataPanel MCP tools, or the repository's `datapanel-demo` CLI 
 
 Start with `service_info` (MCP) or an explicitly selected CLI mode. Mock outputs are synthetic; identify them as such. Inspect account/quota and discover actual catalog values before selecting data. Preserve truncated pagination, gaps, unavailable markets and null quota values.
 
-Historical market-data exports are retired. Do not call `/v1/downloads` or offer raw market-file downloads. Use catalog discovery, data-selections and platform compute; export only owned code/results. The MCP replacements are `data_access_policy` and `compute_profiles`. Incremental IDs track completed research inputs, not locally downloaded market files.
+Registered accounts can download 1-minute bar (bar_1m) files through `/v1/downloads` within their byte quota; other data types are compute-only for now. Use catalog discovery, data-selections and platform compute for everything else; export owned code/results through the private artifact path. The MCP helpers are `data_access_policy` and `compute_profiles`. Incremental IDs track completed research inputs, not locally downloaded market files.
 
 For compute planning, obtain a current profile, upload only source the user authorized, freeze a data selection, and request a quote with an explicit time limit and weekly-usage percentage cap. A quote is not execution. Respect the live execution flag and quote expiry. Do not bypass a closed API or claim production runtime validation from mock results.
 

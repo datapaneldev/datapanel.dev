@@ -123,10 +123,6 @@ class DataPanel:
         marks a write the service treats as idempotent (e.g. re-sending an upload part)."""
         if body is not None and content is not None:
             raise ValueError("Send either a JSON body or raw content, not both")
-        if path == "/v1/downloads" or path.startswith("/v1/downloads/"):
-            raise APIError(
-                410, "Market-data exports retired; use compute snapshots and private results"
-            )
         if not path.startswith("/v1/") or "?" in path or "#" in path or ".." in path:
             raise ValueError("Use a public /v1/ path and separate query parameters")
         if method != "GET" and not self.allow_writes:
@@ -288,7 +284,8 @@ class DataPanel:
                 (url.scheme, url.netloc) != (base.scheme, base.netloc)
                 or url.query
                 or not re.fullmatch(
-                    r"/v1/compute/exports/[A-Za-z0-9_-]+/content",
+                    r"/v1/(?:compute/exports/[A-Za-z0-9_-]+/content"
+                    r"|downloads/[A-Za-z0-9_-]+/files/[A-Za-z0-9_-]+)",
                     url.path,
                 )
             ):

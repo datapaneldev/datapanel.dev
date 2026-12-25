@@ -27,7 +27,7 @@ def test_each_scenario(scenario, tmp_path):
         )
     assert result
     if scenario == "data-access":
-        assert result["market_data_export"] == "retired"
+        assert result["market_data_export"] == "bar_1m_only"
     elif scenario == "coverage":
         assert len(result["coverage"][0]["gaps"]) == 1
     elif scenario == "execution-gate":

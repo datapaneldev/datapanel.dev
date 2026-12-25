@@ -3,7 +3,7 @@
   "info": {
     "title": "Datapanel API",
     "version": "0.3.0",
-    "description": "Discover data, quote compute, track owned jobs and export eligible private results. Historical market-data downloads are retired. Availability, prices and limits come from the current account and capability responses."
+    "description": "Discover data, quote compute, track owned jobs and export eligible private results. Registered accounts can download 1-minute bar (bar_1m) files through /v1/downloads; other market-data types are compute-only for now. Availability, prices and limits come from the current account and capability responses."
   },
   "paths": {
     "/v1/compute/profiles": {

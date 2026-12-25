@@ -1,4 +1,5 @@
 import hashlib
+from pathlib import Path
 
 import httpx
 import pytest
@@ -233,17 +234,43 @@ def test_private_export_size_boundary(tmp_path):
 
 
 @pytest.mark.parametrize("path", ["/v1/downloads", "/v1/downloads/old/links"])
-def test_retired_download_routes_never_reach_network(path):
-    with client_for(
-        lambda _: pytest.fail("retired routes must fail locally"), allow_writes=True
-    ) as client:
-        with pytest.raises(APIError) as error:
-            client.request("GET", path)
-        assert error.value.status == 410
+def test_download_routes_reach_network(path):
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.path)
+        return httpx.Response(200, json={"ok": True})
+
+    with client_for(handler, allow_writes=True) as client:
+        client.request("GET", path)
+    assert seen == [path]
 
 
-def test_old_download_workflow_reports_migration(tmp_path):
-    with client_for(lambda _: pytest.fail("retired workflow must fail locally")) as client:
-        with pytest.raises(APIError, match="retired"):
+def test_authenticated_download_file_url_accepted(tmp_path):
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("X-API-Key"))
+        return httpx.Response(200, content=ARCHIVE)
+
+    art = artifact("https://api.example/v1/downloads/dl1/files/task1", True)
+    with client_for(handler) as client:
+        target = client.save(art, tmp_path / "bars.tar")
+    assert target.read_bytes() == ARCHIVE and seen == ["private-test-key"]
+
+
+def test_download_workflow_saves_bar1m_files(tmp_path):
+    client, _ = mock_client()
+    selection = {**catalog_rows()[0], "data_type": "bar_1m"}
+    with client:
+        result = download(client, selection, tmp_path)
+    assert result["status"] == "verified" and len(result["files"]) == 1
+    assert Path(result["files"][0]["path"]).read_bytes() == ARCHIVE
+
+
+def test_download_workflow_rejects_non_bar1m(tmp_path):
+    client, _ = mock_client()
+    with client:
+        with pytest.raises(APIError, match="1-minute"):
             download(client, catalog_rows()[0], tmp_path)
-        assert not list(tmp_path.iterdir())
+    assert not list(tmp_path.iterdir())

@@ -71,8 +71,12 @@ def create_server(client, work):
 
     @mcp.tool(annotations=read)
     def data_access_policy() -> dict:
-        """Market data stays in platform compute; only owned research artifacts are exportable."""
-        return {"market_data_export": "retired", "workflow": "catalog -> snapshot -> compute"}
+        """Registered accounts can download 1-minute bar files; other data stays in platform compute."""
+        return {
+            "market_data_export": "bar_1m_only",
+            "downloadable_data_types": ["bar_1m*"],
+            "workflow": "catalog -> download (bar_1m) or snapshot -> compute",
+        }
 
     @mcp.tool(annotations=read)
     def compute_profiles() -> dict:
