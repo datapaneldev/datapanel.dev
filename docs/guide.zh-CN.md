@@ -219,7 +219,7 @@ dt = datetime.fromtimestamp(seconds, timezone.utc).replace(microsecond=nanosecon
 # Prices and quantities: use decimal.Decimal when exact decimal arithmetic matters.
 ```
 
-Tardis 字段口径参考 [官方 CSV schema](https://docs.tardis.dev/downloadable-csv-files)。非 Tardis 文件以各数据集的采样与来源定义为准。
+字段口径以数据目录中每个数据集公开的字段说明与采样样例为准。
 
 ## Python · 查询研究环境
 

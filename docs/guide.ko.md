@@ -219,7 +219,7 @@ dt = datetime.fromtimestamp(seconds, timezone.utc).replace(microsecond=nanosecon
 # Prices and quantities: use decimal.Decimal when exact decimal arithmetic matters.
 ```
 
-Tardis 필드 정의는 다음을 참조하세요: [공식 CSV 스키마](https://docs.tardis.dev/downloadable-csv-files). 다른 데이터셋은 해당 원본 및 샘플의 정의를 따릅니다.
+필드 정의는 데이터 카탈로그에 공개된 각 데이터셋의 필드 설명과 샘플을 따릅니다.
 
 ## Python · 연구 환경 조회
 
